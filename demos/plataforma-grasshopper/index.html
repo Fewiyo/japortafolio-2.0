@@ -135,6 +135,7 @@ details[open] summary{margin-bottom:8px}
       <div class="actions" style="margin-top:8px"><button id="btnAdd" class="primary" style="grid-column:1/3;padding:10px">Agregar a la lista</button></div>
     </details>
     <div class="actions">
+      <button id="btnStl" hidden>Descargar STL (impresión 3D)</button>
       <button class="primary" id="btnGhx" hidden>Descargar tu archivo con estos valores (en .zip)</button>
       <button id="btnCopy">Copiar valores (JSON)</button>
       <button id="btnUndo" disabled>Deshacer (Ctrl+Z)</button>
@@ -655,12 +656,37 @@ $("btnCopy").addEventListener("click",async()=>{
 });
 let downloads=null;
 if(!(window.claude&&typeof window.claude.use==="function")){
-  downloads={save:async o=>{const a=document.createElement("a");a.href=URL.createObjectURL(o.data);a.download=o.filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}};
-  $("btnGhx").hidden=!srcDoc;
+  downloads={direct:true,save:async o=>{const a=document.createElement("a");a.href=URL.createObjectURL(o.data);a.download=o.filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}};
+  $("btnGhx").hidden=!srcDoc;$("btnStl").hidden=false;
 }
 if(window.claude&&typeof window.claude.use==="function"){
   window.claude.use("downloads").then(d=>{if(d){downloads=d;$("btnGhx").hidden=!srcDoc;}}).catch(()=>{});
 }
+/* ---------- STL binario ---------- */
+function makeStl(){
+  const {pos,idx,mn}=cur,n=idx.length/3,buf=new ArrayBuffer(84+50*n),dv=new DataView(buf);
+  const head="Plataforma desde Grasshopper";for(let i=0;i<head.length;i++)dv.setUint8(i,head.charCodeAt(i));
+  dv.setUint32(80,n,true);
+  const zs=-mn[2];let o=84;
+  for(let i=0;i<n;i++){
+    const ia=idx[i*3]*3,ib=idx[i*3+1]*3,ic=idx[i*3+2]*3;
+    const a=[pos[ia],pos[ia+1],pos[ia+2]+zs],b=[pos[ib],pos[ib+1],pos[ib+2]+zs],c=[pos[ic],pos[ic+1],pos[ic+2]+zs];
+    const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];
+    let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;
+    [nx/l,ny/l,nz/l,...a,...b,...c].forEach((x,k)=>dv.setFloat32(o+k*4,x,true));
+    o+=50;
+  }
+  return buf;
+}
+$("btnStl").addEventListener("click",async()=>{
+  if(!cur)return;
+  const base=$("params").classList.contains("vase")?"florero":"pieza";
+  const raw=new Uint8Array(makeStl());
+  try{
+    if(downloads&&downloads.direct){await downloads.save({filename:base+".stl",data:new Blob([raw],{type:"model/stl"})});toast("Listo: "+base+".stl");}
+    else if(downloads){await downloads.save({filename:base+".zip",data:zipOne(base+".stl",raw)});toast("Listo: "+base+".zip con el STL adentro");}
+  }catch(e){toast("No se pudo guardar el archivo.");}
+});
 $("btnGhx").addEventListener("click",async()=>{
   if(!downloads||!srcDoc)return;
   const base=(srcName||"definicion").replace(/\.[^.]+$/,"")+"_valores";
