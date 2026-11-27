@@ -1235,6 +1235,32 @@ const SITE = {
      ---------------------------------------------------------- */
   apps: [
     {
+      id: "plataforma-grasshopper",
+      titulo: "Plataforma desde Grasshopper",
+      tipo: "Plataforma web",
+      herramienta: "Claude",
+      anio: "2026",
+      fecha: "2026-11",
+      estado: "en desarrollo",
+      dominio: "Diseño paramétrico, Fabricación digital",
+      link: "https://japortafolio.com/demos/plataforma-grasshopper/",
+      resumen: "Subes una definición de Grasshopper y sus sliders y toggles se convierten en una plataforma web donde cambias los parámetros y la pieza se redibuja en 3D al instante.",
+      portada: "assets/img/ia/plataforma-grasshopper/00-plataforma.png",
+      etiquetas: ["Plataforma web", "Diseño paramétrico", "Fabricación digital", "JavaScript", "Programado con IA"],
+      descripcion: [
+        "Una plataforma web que toma un archivo de Grasshopper y lo convierte en una interfaz: lee los sliders y toggles de la definición, con su rango y su valor, y los muestra como controles. Es la idea de ShapeDiver, pero corriendo entera en el navegador, sin servidor y sin Rhino.",
+        "Lee el formato .gh directamente, que es el mismo contenido que el .ghx guardado con compresión, y también abre .ghx. Cada parámetro se puede renombrar, se puede deshacer con Ctrl+Z y volver a los valores del archivo, y la plataforma puede devolver el archivo con los valores elegidos para abrirlo de nuevo en Grasshopper.",
+        "Una limitación asumida: una página web no puede ejecutar Grasshopper. Por eso el visor dibuja una pieza de referencia, un agarre de escalada, y cada parámetro del archivo se vincula a una de sus medidas. Calcular la geometría exacta de cualquier definición requiere un servidor como Rhino Compute o ShapeDiver.",
+      ],
+      bitacora: [
+        { fecha: "2026-11-27", titulo: "Lectura de archivos .gh", texto: "Se descifra el formato binario de Grasshopper a partir de un archivo propio. La plataforma abre .gh y .ghx y lee sliders y toggles." },
+        { fecha: "2026-11-27", titulo: "Arranca el proyecto", texto: "Primer visor de agarres de escalada paramétricos, con sliders que redibujan la pieza en tiempo real y exportan un archivo STL." },
+      ],
+      galeria: [
+        { src: "assets/img/ia/plataforma-grasshopper/00-plataforma.png", pie: "La plataforma con su pieza de referencia: cada parámetro del archivo se vincula a una de sus medidas." },
+      ]
+    },
+    {
       id: "sku",
       /* Escondido del catalogo hasta que existan las capturas.
          Ponlo en false, o borra la linea, y vuelve a aparecer. */

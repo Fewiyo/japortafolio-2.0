@@ -19,6 +19,7 @@ Calibrar el sensor
 Cargar el código y probar
 Cartón o MDF
 Cita o frase de ejemplo: lo que dijo un estudiante al verlo andar.
+Claude
 Claude Code, octubre de 2026
 Concepto, componentes, programación y registro del proceso
 Conectar los motores
