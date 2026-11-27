@@ -396,6 +396,10 @@ def pieza(g, label, i, pre=""):
 
 # ---------------------------------------------------------------- catalogo
 
+def _inv(f):
+    return [-ord(c) for c in f]
+
+
 def catalogo(sitio, pre=""):
     items = []
     # nombre del estudio -> id de la organizacion ("Ideo Maker" -> "ideo-maker")
@@ -430,10 +434,12 @@ def catalogo(sitio, pre=""):
             "etiquetas": [v for v in (a.get("tipo"), a.get("anio")) if v]
                          + [h for h in re.split(r" y | and ", a.get("herramienta") or "") if h],
             "meta": [mayus(a.get("estado")), a.get("dominio")], "anio": a.get("anio"),
+            "fecha": a.get("fecha") or "",
             "sello": a.get("sello") or tr("proyecto_propio"),
             "org": a.get("org", "propios"),
         })
-    items.sort(key=lambda x: -ultimo_anio(x["anio"]))
+    # mismo año: primero lo que tiene fecha mas reciente (las apps la traen)
+    items.sort(key=lambda x: (-ultimo_anio(x["anio"]), x.get("fecha", "") == "", _inv(x.get("fecha", ""))))
     return items
 
 
