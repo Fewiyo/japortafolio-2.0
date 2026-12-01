@@ -1235,6 +1235,33 @@ const SITE = {
      ---------------------------------------------------------- */
   apps: [
     {
+      id: "mi-luz",
+      titulo: "Mi Luz",
+      tipo: "Aplicación",
+      herramienta: "Claude Code",
+      anio: "2026",
+      fecha: "2026-11",
+      estado: "en desarrollo",
+      dominio: "Educación, Salud",
+      link: "https://japortafolio.com/demos/mi-luz/",
+      resumen: "Un juego de causa y efecto para niños con altas necesidades de apoyo: mueven la cabeza frente a la cámara y una luz en la pantalla los sigue.",
+      portada: "assets/img/ia/mi-luz/00-unir-puntos.png",
+      etiquetas: ["Aplicación", "Educación", "Salud", "MediaPipe", "IA en el producto", "JavaScript", "Programado con IA", "Claude Code"],
+      descripcion: [
+        "Mi Luz es un juego web pensado para niños que no pueden usar un mouse ni una pantalla táctil, pero sí mover la cabeza. La cámara del computador sigue la nariz del niño y la convierte en una luz cálida que recorre la pantalla. Cada movimiento tiene una respuesta inmediata en imagen y sonido, que es la base de los juegos de causa y efecto.",
+        "Tiene cuatro niveles que van de lo más simple a lo más exigente. En Mover, cualquier movimiento suelta burbujas y notas. En Seguir, la luz deja una estela detrás de la cabeza. En Objetivo, hay que llevar la luz a un círculo y quedarse ahí un segundo. En Unir puntos, se unen los números en orden hasta que aparece un dibujo: una casa, una estrella, un corazón, un pez o un barco.",
+        "El adulto que acompaña tiene un panel propio para elegir el nivel, ajustar la sensibilidad para que un movimiento pequeño del cuello recorra toda la pantalla, agrandar el objetivo, apagar el sonido u ocultar la imagen de la cámara. Con la tecla C se recentra si el niño cambió de postura. Si no hay cámara, se juega con el mouse.",
+        "Las decisiones de diseño apuntan a no sobreestimular: fondo nocturno tranquilo, sin parpadeos, sonidos suaves en escala pentatónica y celebraciones breves. La detección de cara usa MediaPipe y corre entera en el navegador: la imagen de la cámara no sale del computador. Todo el juego es un solo archivo HTML.",
+      ],
+      bitacora: [
+        { fecha: "2026-12-01", titulo: "Publicado en el portafolio", texto: "El juego queda jugable en línea, en el mismo archivo que se probó." },
+        { fecha: "2026-11-25", titulo: "Primera versión", texto: "Cuatro niveles, panel del adulto y seguimiento de cara con MediaPipe en el navegador, en un solo archivo HTML." },
+      ],
+      galeria: [
+        { src: "assets/img/ia/mi-luz/00-unir-puntos.png", pie: "El nivel Unir puntos, a medio camino de la casa. A la izquierda, el panel del adulto." },
+      ]
+    },
+    {
       id: "plataforma-grasshopper",
       titulo: "Plataforma desde Grasshopper",
       tipo: "Plataforma web",
