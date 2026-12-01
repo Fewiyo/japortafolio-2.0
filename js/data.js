@@ -1235,6 +1235,36 @@ const SITE = {
      ---------------------------------------------------------- */
   apps: [
     {
+      id: "carta-astral",
+      titulo: "Carta Astral Interactiva",
+      tipo: "Aplicación",
+      herramienta: "Claude Code",
+      anio: "2026",
+      fecha: "2026-12",
+      estado: "en desarrollo",
+      dominio: "Educación",
+      link: "https://fewiyo.github.io/carta-astral/",
+      repo: "https://github.com/Fewiyo/carta-astral",
+      repoPublico: true,
+      resumen: "Una carta astral que se mira en vez de leerse: los planetas en su lugar exacto el día y la hora en que naciste, sobre la rueda del zodiaco y sobre el sistema solar.",
+      portada: "assets/img/ia/carta-astral/00-portada.png",
+      etiquetas: ["Aplicación", "Educación", "JavaScript", "API pública", "Programado con IA", "Investigación con IA"],
+      descripcion: [
+        "Las calculadoras de carta astral más visitadas piden la fecha, la hora y el país, y devuelven un informe de texto. Esta parte del mismo dato y lo muestra: la rueda del zodiaco con las casas, los aspectos entre planetas y una vista del sistema solar desde arriba, con una línea de tiempo que deja ver cómo se movía el cielo un año antes y un año después del nacimiento.",
+        "Las posiciones salen de efemérides astronómicas reales (astronomy-engine) y las casas se calculan con el sistema Placidus. La ciudad se busca por nombre y de ahí salen las coordenadas y la zona horaria, que es donde suelen fallar estas herramientas: la hora local de 1990 en Santiago no es la de hoy.",
+        "Encima de eso hay interpretación: un mensaje semanal armado con los tránsitos reales de la semana, los grandes tránsitos de los próximos doce meses, compatibilidad de pareja por sinastría y los signos de otras culturas (chino con su Año Nuevo lunar, védico sideral con nakshatra, nawal maya y árbol celta). Cada sistema dice qué convención usa, y la página lo presenta como lo que es: una tradición cultural, no una predicción.",
+      ],
+      bitacora: [
+        { fecha: "2026-12-01", titulo: "Publicado", texto: "Sitio estático en GitHub Pages, con la librería de efemérides incluida para no depender de un CDN." },
+        { fecha: "2026-12-01", titulo: "Otras culturas", texto: "Horóscopo chino con Año Nuevo lunar calculado, astrología védica con ayanamsa Lahiri, Tzolk'in maya (correlación 584283) y árbol celta." },
+        { fecha: "2026-12-01", titulo: "Pareja, futuro y mensaje semanal", texto: "Sinastría con los contactos clave, tránsitos de planetas lentos a doce meses y un mensaje que cambia cada lunes." },
+        { fecha: "2026-12-01", titulo: "Primera versión", texto: "Rueda zodiacal, vista del sistema solar, casas Placidus e interpretaciones por planeta, signo y casa." },
+      ],
+      galeria: [
+        { src: "assets/img/ia/carta-astral/01-sistema-solar.png", pie: "La vista del sistema solar: los planetas donde estaban el día del nacimiento, y la línea de la Tierra al Sol que define el signo solar." },
+      ]
+    },
+    {
       id: "mirada-activa",
       titulo: "Mirada Activa",
       tipo: "Aplicación",
