@@ -1245,7 +1245,7 @@ const SITE = {
       dominio: "Educación, Salud",
       link: "https://japortafolio.com/demos/mi-luz/",
       resumen: "Un juego de causa y efecto para niños con altas necesidades de apoyo: mueven la cabeza frente a la cámara y una luz en la pantalla los sigue.",
-      portada: "assets/img/ia/mi-luz/00-unir-puntos.png",
+      portada: "assets/img/ia/mi-luz/00-portada.png",
       etiquetas: ["Aplicación", "Educación", "Salud", "MediaPipe", "IA en el producto", "JavaScript", "Programado con IA", "Claude Code"],
       descripcion: [
         "Mi Luz es un juego web pensado para niños que no pueden usar un mouse ni una pantalla táctil, pero sí mover la cabeza. La cámara del computador sigue la nariz del niño y la convierte en una luz cálida que recorre la pantalla. Cada movimiento tiene una respuesta inmediata en imagen y sonido, que es la base de los juegos de causa y efecto.",
