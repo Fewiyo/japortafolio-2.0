@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mirada Activa</title>
+<style>
+  :root{
+    /* Fondo nocturno tranquilo, una luz cálida protagonista, sin parpadeos */
+    --bg:#0f1a2e; --bg2:#16264a; --fg:#eef3ff; --muted:#9fb0d4;
+    --light:#ffd166; --target:#7ee0c3; --panel:rgba(10,18,34,.85);
+    --font:"Nunito",system-ui,sans-serif;
+  }
+  [hidden]{display:none!important}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:var(--font);overflow:hidden}
+  canvas#stage{position:fixed;inset:0;width:100%;height:100%;display:block}
+  #panel{position:fixed;top:12px;left:12px;background:var(--panel);border-radius:14px;padding:12px 14px;
+    display:flex;flex-direction:column;gap:10px;width:250px;font-size:14px;z-index:5;transition:opacity .3s}
+  #panel.hide{opacity:0;pointer-events:none}
+  #panel h1{margin:0;font-size:18px}
+  .row{display:flex;gap:6px;flex-wrap:wrap}
+  button{font:inherit;border:0;border-radius:10px;padding:8px 10px;background:var(--bg2);color:var(--fg);cursor:pointer}
+  button.on{background:var(--light);color:#222;font-weight:700}
+  button:focus-visible{outline:2px solid var(--target)}
+  label{display:flex;flex-direction:column;gap:4px;color:var(--muted)}
+  #status{color:var(--muted);font-size:13px}
+  #count{position:fixed;top:12px;right:16px;font-size:22px;z-index:4;color:var(--muted)}
+  #video{position:fixed;right:12px;bottom:12px;width:160px;border-radius:10px;opacity:.5;transform:scaleX(-1);z-index:4}
+  #start{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;
+    background:var(--bg);z-index:10;text-align:center;padding:20px}
+  #start button{font-size:22px;padding:16px 28px;background:var(--light);color:#222;font-weight:700}
+  #start p{max-width:520px;color:var(--muted);line-height:1.5}
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<video id="video" playsinline muted></video>
+<div id="count"></div>
+
+<div id="start">
+  <h1 style="margin:0;font-size:40px">Mirada Activa ✨</h1>
+  <p>El niño mueve la cabeza frente a la cámara y la pantalla responde.
+     La cámara se procesa solo en este computador; no se envía nada a internet.</p>
+  <button id="go">Comenzar</button>
+  <p id="startMsg"></p>
+</div>
+
+<div id="panel">
+  <h1>Panel del adulto</h1>
+  <div>Nivel</div>
+  <div class="row" id="levels">
+    <button data-l="1" class="on">1 · Mover</button>
+    <button data-l="2">2 · Seguir</button>
+    <button data-l="3">3 · Objetivo</button>
+    <button data-l="4">4 · Unir puntos</button>
+  </div>
+  <label>Sensibilidad <input id="sens" type="range" min="1" max="6" step="0.5" value="3"></label>
+  <label>Tamaño del objetivo (nivel 3) <input id="tsize" type="range" min="60" max="220" value="140"></label>
+  <div class="row">
+    <button id="snd" class="on">Sonido</button>
+    <button id="cam" class="on">Ver cámara</button>
+    <button id="fs">Pantalla completa</button>
+  </div>
+  <div id="status">Iniciando…</div>
+  <div style="color:var(--muted);font-size:12px">Tecla <b>H</b> oculta/muestra este panel. Sin cámara, se usa el mouse.</div>
+</div>
+
+<script type="module">
+const $ = s => document.querySelector(s);
+const cv = $('#stage'), ctx = cv.getContext('2d'), video = $('#video');
+let W, H; const fit = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; }; fit(); addEventListener('resize', fit);
+
+const S = { level:1, sound:true, sens:3, tsize:140, hits:0 };
+const pos = { x:0.5, y:0.5 };        // posición suavizada de la "luz" (0..1)
+let raw = { x:0.5, y:0.5 }, center = null, energy = 0, lastRaw = null, source = 'mouse';
+const parts = [], trail = [];
+let target = null, dwell = 0, celebrate = 0;
+
+// ---------- Sonido (suave, tonos de escala pentatónica) ----------
+let ac;
+const notes = [261.6, 293.7, 329.6, 392, 440, 523.3, 587.3, 659.3];
+function tone(f, dur=.35, vol=.12){
+  if(!S.sound || !ac) return;
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type='sine'; o.frequency.value=f; g.gain.setValueAtTime(0,ac.currentTime);
+  g.gain.linearRampToValueAtTime(vol, ac.currentTime+.03);
+  g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime+dur);
+  o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime+dur);
+}
+const fanfare = () => [0,2,4,7].forEach((n,i)=>setTimeout(()=>tone(notes[n]*1.0,.6,.15), i*140));
+
+// ---------- Entrada: mouse (respaldo) ----------
+addEventListener('pointermove', e => { if(source==='mouse'){ raw = { x:e.clientX/W, y:e.clientY/H }; } });
+
+// ---------- Entrada: cara con MediaPipe ----------
+let landmarker = null;
+async function startCamera(){
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({ video:{ width:640, height:480 } });
+    video.srcObject = stream; await video.play();
+    $('#status').textContent = 'Cámara lista. Cargando detector de cara…';
+    const vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+    const fs = await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+    landmarker = await vision.FaceLandmarker.createFromOptions(fs, {
+      baseOptions:{ modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task', delegate:'GPU' },
+      runningMode:'VIDEO', numFaces:1 });
+    source = 'face';
+    $('#status').textContent = 'Siguiendo la cara ✔ (se centra sola al inicio)';
+  }catch(err){
+    console.error(err);
+    $('#status').textContent = 'No hay cámara o no se dio permiso: usando el mouse.';
+  }
+}
+let lastVT = -1;
+function readFace(){
+  if(!landmarker || video.readyState < 2 || video.currentTime === lastVT) return;
+  lastVT = video.currentTime;
+  const r = landmarker.detectForVideo(video, performance.now());
+  const lm = r.faceLandmarks?.[0]; if(!lm) return;
+  const nose = lm[1];
+  const nx = 1 - nose.x, ny = nose.y;              // espejo: moverse a la derecha = luz a la derecha
+  if(!center) center = { x:nx, y:ny };
+  center.x += (nx-center.x)*0.002; center.y += (ny-center.y)*0.002; // recentrado muy lento
+  const g = S.sens * 2.2;                          // movimientos pequeños de cuello -> pantalla completa
+  raw = { x: Math.min(1,Math.max(0, .5 + (nx-center.x)*g)), y: Math.min(1,Math.max(0, .5 + (ny-center.y)*g*1.3)) };
+}
+
+// ---------- Dibujos para unir puntos (coordenadas 0..1) ----------
+const star = Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5, r=i%2?.2:.45; return [.5+Math.cos(a)*r,.53+Math.sin(a)*r];});
+const heart = Array.from({length:10},(_,i)=>{const t=Math.PI+i*2*Math.PI/10; const x=16*Math.sin(t)**3, y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t); return [.5+x/38,.45-y/38];});
+const DRAWINGS = [
+  { name:'¡Una casa!', color:'#ff9f7a', pts:[[.2,.9],[.2,.45],[.5,.12],[.8,.45],[.8,.9]] },
+  { name:'¡Una estrella!', color:'#ffd166', pts:star },
+  { name:'¡Un corazón!', color:'#ff7aa2', pts:heart },
+  { name:'¡Un pez!', color:'#7ec8ff', pts:[[.12,.5],[.3,.3],[.55,.28],[.75,.5],[.92,.3],[.92,.7],[.75,.5],[.55,.72],[.3,.7]] },
+  { name:'¡Un barco!', color:'#b69cff', pts:[[.15,.62],[.85,.62],[.7,.85],[.3,.85],[.15,.62],[.5,.62],[.5,.12],[.78,.55]] },
+];
+let dIdx = 0, step = 0, doneT = 0;
+const area = () => { const A=Math.min(W,H)*.78; return { A, ox:(W-A)/2, oy:(H-A)/2 }; };
+const ptPx = p => { const {A,ox,oy}=area(); return [ox+p[0]*A, oy+p[1]*A]; };
+
+// ---------- Niveles ----------
+function newTarget(){
+  const m = .18; target = { x: m + Math.random()*(1-2*m), y: m + Math.random()*(1-2*m) }; dwell = 0;
+}
+function burst(x, y, n, hueBase){
+  for(let i=0;i<n;i++){ const a=Math.random()*6.28, s=1+Math.random()*4;
+    parts.push({ x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s, r:6+Math.random()*14, life:1, hue:hueBase+Math.random()*60 }); }
+}
+let noteCool = 0;
+function update(dt){
+  readFace();
+  pos.x += (raw.x-pos.x)*0.18; pos.y += (raw.y-pos.y)*0.18;
+  const px = pos.x*W, py = pos.y*H;
+  if(lastRaw){ const d = Math.hypot(raw.x-lastRaw.x, raw.y-lastRaw.y); energy = energy*0.85 + d*40; }
+  lastRaw = { ...raw };
+  noteCool -= dt;
+
+  if(S.level === 1){
+    if(energy > 0.25){
+      burst(px, py, Math.min(6, 1+energy*3|0), 180);
+      if(noteCool<=0){ tone(notes[Math.floor((1-pos.y)*notes.length)%notes.length]); noteCool=.18; }
+    }
+  } else if(S.level === 2){
+    trail.push({ x:px, y:py }); if(trail.length>40) trail.shift();
+    if(energy > 0.3 && noteCool<=0){ tone(notes[Math.floor(pos.x*notes.length)%notes.length], .3, .08); noteCool=.3; }
+  } else if(S.level === 3){
+    if(!target) newTarget();
+    const tx = target.x*W, ty = target.y*H, R = S.tsize/2 + 30;
+    if(Math.hypot(px-tx, py-ty) < R){
+      dwell += dt;
+      if(noteCool<=0){ tone(notes[Math.min(7, dwell*6|0)], .2, .07); noteCool=.15; }
+      if(dwell > 1.0){ S.hits++; celebrate = 1.5; burst(tx, ty, 70, 20); fanfare(); newTarget(); }
+    } else dwell = Math.max(0, dwell - dt*0.5);
+  } else if(S.level === 4){
+    const d = DRAWINGS[dIdx];
+    if(doneT > 0){
+      doneT -= dt;
+      if(doneT <= 0){ dIdx = (dIdx+1) % DRAWINGS.length; step = 0; dwell = 0; }
+    } else {
+      const [tx,ty] = ptPx(d.pts[step]), R = S.tsize*0.3 + 25;
+      if(Math.hypot(px-tx, py-ty) < R){
+        dwell += dt;
+        if(dwell > 0.5){
+          tone(notes[step % notes.length], .4, .13); burst(tx, ty, 18, 30); step++; dwell = 0;
+          if(step === d.pts.length){ doneT = 3.5; S.hits++; celebrate = 1.5; fanfare(); const [cx,cy]=ptPx([.5,.5]); burst(cx, cy, 90, 0); }
+        }
+      } else dwell = Math.max(0, dwell - dt);
+    }
+  }
+  for(const p of parts){ p.x+=p.vx; p.y+=p.vy; p.vy+=.03; p.life-=dt*0.7; }
+  for(let i=parts.length-1;i>=0;i--) if(parts[i].life<=0) parts.splice(i,1);
+  celebrate = Math.max(0, celebrate-dt);
+  $('#count').textContent = S.level>=3 ? '⭐ '.repeat(Math.min(S.hits,10)) + (S.hits>10?` ${S.hits}`:'') : '';
+}
+
+function glow(x,y,r,color){
+  const g = ctx.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,color); g.addColorStop(1,'transparent');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,6.28); ctx.fill();
+}
+function draw(){
+  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--bg'); ctx.fillRect(0,0,W,H);
+  const px = pos.x*W, py = pos.y*H;
+  if(S.level===2 && trail.length>1){
+    ctx.lineCap='round';
+    for(let i=1;i<trail.length;i++){ ctx.strokeStyle=`hsla(${40+i*4},90%,65%,${i/trail.length})`; ctx.lineWidth=i*0.9;
+      ctx.beginPath(); ctx.moveTo(trail[i-1].x,trail[i-1].y); ctx.lineTo(trail[i].x,trail[i].y); ctx.stroke(); }
+  }
+  if(S.level===3 && target){
+    const tx=target.x*W, ty=target.y*H, r=S.tsize/2, t=performance.now()/600;
+    glow(tx,ty,r*1.6,'rgba(126,224,195,.35)');
+    ctx.fillStyle='#7ee0c3'; ctx.beginPath(); ctx.arc(tx,ty,r*(1+Math.sin(t)*.05),0,6.28); ctx.fill();
+    if(dwell>0){ ctx.strokeStyle='#fff'; ctx.lineWidth=10; ctx.beginPath(); ctx.arc(tx,ty,r+14,-1.57,-1.57+6.28*Math.min(1,dwell)); ctx.stroke(); }
+  }
+  if(S.level===4){
+    const d = DRAWINGS[dIdx], P = d.pts.map(ptPx), done = step === P.length;
+    if(done){ ctx.fillStyle = d.color+'88'; ctx.beginPath(); P.forEach(([x,y],i)=> i?ctx.lineTo(x,y):ctx.moveTo(x,y)); ctx.closePath(); ctx.fill(); }
+    ctx.strokeStyle = d.color; ctx.lineWidth = 10; ctx.lineCap = ctx.lineJoin = 'round';
+    ctx.beginPath(); for(let i=0;i<step;i++){ const [x,y]=P[i]; i?ctx.lineTo(x,y):ctx.moveTo(x,y); }
+    if(done) ctx.closePath(); ctx.stroke();
+    if(step>0 && !done){ ctx.setLineDash([8,12]); ctx.lineWidth=4; ctx.strokeStyle='rgba(255,255,255,.35)';
+      ctx.beginPath(); ctx.moveTo(...P[step-1]); ctx.lineTo(px,py); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    P.forEach(([x,y],i)=>{
+      if(done) return;
+      const next = i===step, r = next ? S.tsize*0.22+14 : 16;
+      if(next){ glow(x,y,r*2.2,'rgba(126,224,195,.4)'); }
+      ctx.fillStyle = i<step ? d.color : next ? '#7ee0c3' : '#3a4f7a';
+      ctx.beginPath(); ctx.arc(x,y,r*(next?1+Math.sin(performance.now()/300)*.06:1),0,6.28); ctx.fill();
+      if(next && dwell>0){ ctx.strokeStyle='#fff'; ctx.lineWidth=7; ctx.beginPath(); ctx.arc(x,y,r+10,-1.57,-1.57+6.28*Math.min(1,dwell/0.5)); ctx.stroke(); }
+      ctx.fillStyle = next ? '#0f1a2e' : '#eef3ff'; ctx.font = `800 ${next? r*1.1 : 16}px Nunito,system-ui`;
+      ctx.fillText(i+1, x, y+1);
+    });
+    if(done){ ctx.fillStyle='#eef3ff'; ctx.font='800 56px Nunito,system-ui'; ctx.fillText(d.name, W/2, Math.max(50, area().oy-10)); }
+  }
+  for(const p of parts){ ctx.globalAlpha=Math.max(0,p.life); glow(p.x,p.y,p.r*2,`hsla(${p.hue},90%,65%,.9)`); }
+  ctx.globalAlpha=1;
+  const size = 40 + Math.min(40, energy*20) + celebrate*30;
+  glow(px,py,size*2,'rgba(255,209,102,.45)');
+  ctx.fillStyle='#ffd166'; ctx.beginPath(); ctx.arc(px,py,size*.5,0,6.28); ctx.fill();
+}
+let last = performance.now();
+function loop(t){ const dt=Math.min(.05,(t-last)/1000); last=t; update(dt); draw(); requestAnimationFrame(loop); }
+
+// ---------- Controles ----------
+$('#go').onclick = async () => {
+  ac = new (window.AudioContext||window.webkitAudioContext)(); tone(notes[4]);
+  $('#start').hidden = true; requestAnimationFrame(loop); startCamera();
+};
+$('#levels').onclick = e => { const b=e.target.closest('button'); if(!b) return;
+  S.level=+b.dataset.l; document.querySelectorAll('#levels button').forEach(x=>x.classList.toggle('on',x===b));
+  trail.length=0; target=null; if(S.level>=3) S.hits=0; step=0; doneT=0; dwell=0; };
+$('#sens').oninput = e => { S.sens=+e.target.value; center=null; };
+$('#tsize').oninput = e => S.tsize=+e.target.value;
+$('#snd').onclick = e => { S.sound=!S.sound; e.target.classList.toggle('on',S.sound); };
+$('#cam').onclick = e => { video.hidden=!video.hidden; e.target.classList.toggle('on',!video.hidden); };
+$('#fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(()=>{});
+addEventListener('keydown', e => { if(e.key==='h'||e.key==='H') $('#panel').classList.toggle('hide'); if(e.key==='c'||e.key==='C') center=null; });
+</script>
+</body>
+</html>
