@@ -145,8 +145,9 @@ details[open] summary{margin-bottom:8px}
     </details>
     <div class="actions">
       <button class="primary" id="btnDxf" hidden>Descargar DXF para corte láser (costillas + anillos)</button>
+      <button class="primary" id="btnSvg" hidden>Descargar SVG para corte láser (si el DXF no abre)</button>
       <button class="primary" id="btnBaseStl" hidden>Descargar STL base impresa 3D</button>
-      <button class="primary" id="btnLaserZip" hidden>Descargar todo junto (.zip: DXF + STL)</button>
+      <button class="primary" id="btnLaserZip" hidden>Descargar todo junto (.zip: DXF + SVG + STL)</button>
       <button id="btnStl" hidden>Descargar STL (impresión 3D)</button>
       <button id="btnStl2" hidden>Descargar STL base (soquete, botón y cable)</button>
       <button class="primary" id="btnGhx" hidden>Descargar tu archivo con estos valores (en .zip)</button>
@@ -768,23 +769,38 @@ function rebuildLaser(v){
     +"<span"+(aire>=4?"":" class=\"bad\"")+"><b>Aire ampolleta LED</b>"+f(aire)+" mm</span>";
   $("hint").textContent="Costillas, anillos y base calculados con tus sliders. Arrastra para girar.";
   $("banner").textContent="Esta es la lámpara láser: "+N+" costillas de MDF "+String(esp).replace(".",",")+" mm, cada una con su ola desfasada, amarradas por 2 anillos a media madera. Bajan con una pestaña a la base impresa, donde va el soquete E27; la ampolleta A60 entra por el anillo de arriba. Descarga el DXF para cortar.";
-  $("btnStl").hidden=true;$("btnStl2").hidden=true;$("btnDxf").hidden=false;$("btnBaseStl").hidden=false;$("btnLaserZip").hidden=false;$("shadeBox").hidden=true;
+  $("btnStl").hidden=true;$("btnStl2").hidden=true;$("btnDxf").hidden=false;$("btnBaseStl").hidden=false;$("btnSvg").hidden=false;$("btnLaserZip").hidden=false;$("shadeBox").hidden=true;
   dirty=true;
 }
 function leaveLaser(){
   if(!laserMode)return;
   laserMode=false;curCut=null;laserGroup.visible=false;clearLaser();mesh.visible=true;rebuild.once=false;
-  $("btnDxf").hidden=true;$("btnBaseStl").hidden=true;$("btnLaserZip").hidden=true;$("btnStl").hidden=!downloads;
+  $("btnDxf").hidden=true;$("btnBaseStl").hidden=true;$("btnSvg").hidden=true;$("btnLaserZip").hidden=true;$("btnStl").hidden=!downloads;
 }
-function laserDxf(){
-  const {v,cuts}=curCut,N=Math.max(3,Math.round(v.N)),cw=v.Rb+v.B+Math.abs(v.A)-v.Rin+8,ch=v.H+v.tab+8,cols=12,Ro=v.Rin+v.W;
-  let o="0\nSECTION\n2\nENTITIES\n";
-  const poly=(P,dx,dy)=>{o+="0\nPOLYLINE\n8\nCORTE\n66\n1\n70\n1\n";P.forEach(p=>{o+="0\nVERTEX\n8\nCORTE\n10\n"+(p[0]+dx).toFixed(3)+"\n20\n"+(p[1]+dy).toFixed(3)+"\n";});o+="0\nSEQEND\n";};
+function laserLayout(){
+  const {v,cuts}=curCut,cw=v.Rb+v.B+Math.abs(v.A)-v.Rin+8,ch=v.H+v.tab+8,cols=12,Ro=v.Rin+v.W,L=[];
+  const pl=(P,dx,dy)=>L.push(P.map(p=>[p[0]+dx,p[1]+dy]));
   cuts.forEach(c=>{
-    if(c.kind==="rib"){const col=c.i%cols,row=Math.floor(c.i/cols);poly(c.P,col*cw-v.Rin,row*ch+v.tab);}
-    else{const dx=cols*cw+Ro+10,dy=Ro+c.k*(2*Ro+8);poly(c.P,dx,dy);poly(circlePts(c.hole,96),dx,dy);}
+    if(c.kind==="rib"){const col=c.i%cols,row=Math.floor(c.i/cols);pl(c.P,col*cw-v.Rin+5,row*ch+v.tab+5);}
+    else{const dx=cols*cw+Ro+15,dy=Ro+5+c.k*(2*Ro+8);pl(c.P,dx,dy);pl(circlePts(c.hole,96),dx,dy);}
   });
-  return o+"0\nENDSEC\n0\nEOF\n";
+  let W=0,H=0;L.forEach(P=>P.forEach(p=>{W=Math.max(W,p[0]);H=Math.max(H,p[1]);}));
+  return {L,W:Math.ceil(W+5),H:Math.ceil(H+5)};
+}
+/* DXF R12 con encabezado en mm y solo entidades LINE (lo que acepta cualquier software láser) */
+function laserDxf(){
+  const {L,W,H}=laserLayout(),f=x=>x.toFixed(3);
+  let o="0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n4\n9\n$MEASUREMENT\n70\n1\n9\n$EXTMIN\n10\n0\n20\n0\n9\n$EXTMAX\n10\n"+W+"\n20\n"+H+"\n0\nENDSEC\n";
+  o+="0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLAYER\n70\n1\n0\nLAYER\n2\nCORTE\n70\n0\n62\n1\n6\nCONTINUOUS\n0\nENDTAB\n0\nENDSEC\n";
+  o+="0\nSECTION\n2\nENTITIES\n";
+  L.forEach(P=>P.forEach((a,k)=>{const b=P[(k+1)%P.length];o+="0\nLINE\n8\nCORTE\n62\n1\n10\n"+f(a[0])+"\n20\n"+f(a[1])+"\n30\n0\n11\n"+f(b[0])+"\n21\n"+f(b[1])+"\n31\n0\n";}));
+  return (o+"0\nENDSEC\n0\nEOF\n").replace(/\n/g,"\r\n");
+}
+/* SVG en milímetros: 1 unidad = 1 mm, trazo rojo fino = corte */
+function laserSvg(){
+  const {L,W,H}=laserLayout(),f=x=>x.toFixed(3);
+  const d=L.map(P=>"M"+P.map(p=>f(p[0])+" "+f(H-p[1])).join("L")+"Z").join("");
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'mm" height="'+H+'mm" viewBox="0 0 '+W+' '+H+'">\n<path d="'+d+'" fill="none" stroke="#ff0000" stroke-width="0.1"/>\n</svg>\n';
 }
 /* Base impresa como malla: pared (con muesca pasacable), techo y capa superior con ranuras ciegas para las pestañas */
 function laserBaseMesh(v){
@@ -815,7 +831,7 @@ function zipMany(files){
   en.setUint32(0,0x06054b50,true);en.setUint16(8,files.length,true);en.setUint16(10,files.length,true);en.setUint32(12,cdLen,true);en.setUint32(16,off,true);
   return new Blob([...parts,...cds,en],{type:"application/zip"});
 }
-const laserFiles=()=>{const v=Object.assign({wall:2.4},curCut.v);return [["lampara_laser_corte.dxf",new TextEncoder().encode(laserDxf())],["lampara_laser_base.stl",new Uint8Array(stlOf(laserBaseMesh(v),"Lampara laser - base impresa"))]];};
+const laserFiles=()=>{const v=Object.assign({wall:2.4},curCut.v);return [["lampara_laser_corte.dxf",new TextEncoder().encode(laserDxf())],["lampara_laser_corte.svg",new TextEncoder().encode(laserSvg())],["lampara_laser_base.stl",new Uint8Array(stlOf(laserBaseMesh(v),"Lampara laser - base impresa"))]];};
 async function saveOne(name,u8,type){
   try{
     if(downloads&&downloads.direct){await downloads.save({filename:name,data:new Blob([u8],{type})});toast("Listo: "+name);}
@@ -823,10 +839,11 @@ async function saveOne(name,u8,type){
   }catch(e){toast("No se pudo guardar el archivo.");}
 }
 $("btnDxf").addEventListener("click",()=>{if(curCut){const f=laserFiles()[0];saveOne(f[0],f[1],"application/dxf");}});
-$("btnBaseStl").addEventListener("click",()=>{if(curCut){const f=laserFiles()[1];saveOne(f[0],f[1],"model/stl");}});
+$("btnSvg").addEventListener("click",()=>{if(curCut){const f=laserFiles()[1];saveOne(f[0],f[1],"image/svg+xml");}});
+$("btnBaseStl").addEventListener("click",()=>{if(curCut){const f=laserFiles()[2];saveOne(f[0],f[1],"model/stl");}});
 $("btnLaserZip").addEventListener("click",async()=>{
   if(!curCut||!downloads)return;
-  try{await downloads.save({filename:"lampara_laser.zip",data:zipMany(laserFiles())});toast("Listo: lampara_laser.zip (DXF + STL)");}catch(e){toast("No se pudo guardar el archivo.");}
+  try{await downloads.save({filename:"lampara_laser.zip",data:zipMany(laserFiles())});toast("Listo: lampara_laser.zip (DXF + SVG + STL)");}catch(e){toast("No se pudo guardar el archivo.");}
 });
 function rebuild(){
   const zv=laserVals();
