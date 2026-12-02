@@ -1318,6 +1318,33 @@ const SITE = {
       ]
     },
     {
+      id: "nesting-laser",
+      titulo: "Nesting para corte láser",
+      tipo: "Plataforma web",
+      herramienta: "Claude Code",
+      anio: "2026",
+      fecha: "2026-12",
+      estado: "en desarrollo",
+      dominio: "Fabricación digital",
+      link: "https://japortafolio.com/demos/nesting-laser/",
+      repo: "https://github.com/Fewiyo/nesting-laser",
+      repoPublico: true,
+      resumen: "Subes piezas en SVG o DXF y la plataforma las acomoda en la plancha para gastar el menor material posible; después las mueves a mano y descargas el archivo de corte.",
+      portada: "assets/img/ia/nesting-laser/00-nesting.png",
+      etiquetas: ["Plataforma web", "Fabricación digital", "JavaScript", "Programado con IA", "Claude Code"],
+      descripcion: [
+        "Una herramienta de nesting que corre entera en el navegador: recibe piezas en SVG o DXF, convierte sus medidas a milímetros, reconoce los agujeros de cada pieza y las acomoda en una plancha de 400×800 mm, o del tamaño que se indique, respetando la separación entre piezas y el margen al borde.",
+        "El acomodo prueba rotaciones cada 90°, 45° o 15° y abre planchas nuevas cuando no cabe todo. Luego cada pieza se puede arrastrar, rotar o quitar, y la plataforma marca en rojo las que se cruzan o se salen de la plancha. El resultado se descarga en SVG en milímetros y en DXF R12, listos para la cortadora.",
+        "Una limitación asumida: no anida piezas chicas dentro de los agujeros de las grandes, y las curvas se exportan como polilíneas finas.",
+      ],
+      bitacora: [
+        { fecha: "2026-12-02", titulo: "Arranca el proyecto", texto: "Primera versión: importación SVG y DXF, nesting automático, edición a mano con detección de choques y exportación SVG y DXF." },
+      ],
+      galeria: [
+        { src: "assets/img/ia/nesting-laser/00-nesting.png", pie: "Piezas de una lámpara acomodadas en una plancha de 400×800 mm." },
+      ]
+    },
+    {
       id: "sku",
       /* Escondido del catalogo hasta que existan las capturas.
          Ponlo en false, o borra la linea, y vuelve a aparecer. */

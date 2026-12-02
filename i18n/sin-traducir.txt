@@ -38,6 +38,7 @@ Dos motores con ruedas
 ESP32 + INMP441 + Edge Impulse + servo + OLED
 Edge Impulse
 Ejemplo de la instrucción que le di a la IA, escrita tal cual.
+El acomodo prueba rotaciones cada 90°, 45° o 15° y abre planchas nuevas cuando no cabe todo. Luego cada pieza se puede arrastrar, rotar o quitar, y la plataforma marca en rojo las que se cruzan o se salen de la plancha. El resultado se descarga en SVG en milímetros y en DXF R12, listos para la cortadora.
 El cemento quedó muy adherido a la madera. Hubo que usar una sierra de banda para reducir el material de madera y retirarlo poco a poco.
 El desmolde difícil
 El impulso en Edge Impulse: audio de 1 segundo, bloque MFCC y clasificación en tres clases (Hola Roco, ruido y desconocido).
@@ -97,12 +98,14 @@ Montar el chasis
 Moodboard de exploración formal. Imágenes de referencia reunidas en Pinterest, de sus respectivos autores.
 Método A: CNC router y cemento
 Método B: molde impreso en 3D y yeso
+Nesting para corte láser
 Nota al margen de ejemplo: ajustes de potencia y velocidad según la máquina.
 Nota al margen de ejemplo: referencias que inspiraron la idea.
 Nota al margen de ejemplo: un dato extra, una fuente o una aclaración que no corta el relato.
 Nota al margen de ejemplo: versión y fecha de la herramienta usada.
 Para abrir en Rhino y fabricar la pieza
 Pasos
+Piezas de una lámpara acomodadas en una plancha de 400×800 mm.
 Pinterest, autores varios
 Plancha de MDF de 3 mm
 Plegar y encajar
@@ -116,6 +119,7 @@ Preparación del archivo: el modelo 3D pasa al formato que lee la CNC.
 Presentación del proyecto: concepto, circuito, entrenamiento del modelo y prueba con Roco.
 Primer prototipo de un robot compañero para aprender electrónica jugando con mi hermana de 8 años: escucha la palabra "Hola Roco" con un modelo entrenado en la nube y responde en una pantalla OLED y con un servomotor.
 Primera impresión de prueba
+Primera versión: importación SVG y DXF, nesting automático, edición a mano con detección de choques y exportación SVG y DXF.
 Probé el sensor con tierra seca y húmeda
 Profesor: Sebastián Valenzuela Montanares
 Profesora: Francisca Meza Pavanati
@@ -148,6 +152,7 @@ Segundo párrafo de ejemplo. Cada párrafo trata una sola idea, y lo más import
 Semilla
 Sensor infrarrojo de línea
 Soporte de celular en corte láser
+Subes piezas en SVG o DXF y la plataforma las acomoda en la plancha para gastar el menor material posible; después las mueves a mano y descargas el archivo de corte.
 Texto de ejemplo del cuarto paso.
 Texto de ejemplo del primer paso.
 Texto de ejemplo del segundo paso.
@@ -166,6 +171,8 @@ Un molde, dos métodos de fabricación
 Un robot de cartón y motores baratos que sigue una línea negra. Sirve para enseñar sensores y control en clases.
 Un sensor de humedad de suelo con ESP32 que avisa al celular. El código lo escribí con ayuda de una IA, y aquí cuento qué hizo ella y qué hice yo.
 Un soporte plegable que se corta de una sola plancha de MDF en menos de un minuto de láser.
+Una herramienta de nesting que corre entera en el navegador: recibe piezas en SVG o DXF, convierte sus medidas a milímetros, reconoce los agujeros de cada pieza y las acomoda en una plancha de 400×800 mm, o del tamaño que se indique, respetando la separación entre piezas y el margen al borde.
+Una limitación asumida: no anida piezas chicas dentro de los agujeros de las grandes, y las curvas se exportan como polilíneas finas.
 Una lámpara cuya forma cambia con tres números. Todavía es una idea y falta imprimir la primera prueba.
 Una misma pieza modelada en Rhinoceros y fabricada por dos caminos: fresada en madera para vaciar cemento, e impresa en 3D para vaciar yeso.
 Una pieza de caras facetadas, modelada una sola vez y fabricada de dos maneras para comparar cómo se comporta cada método. De un lado, un molde tallado en madera con CNC router, para vaciar cemento. Del otro, moldes impresos en 3D, para vaciar yeso.

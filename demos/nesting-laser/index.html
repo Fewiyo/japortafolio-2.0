@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nesting corte láser</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: taller, preciso, sin adornos.
+   IDEA: la cama de la cortadora láser vista desde arriba, con la plancha de terciado encima.
+   PICTURE: la plancha real a escala con las piezas acomodadas, arrastrables.
+   COLOUR and TYPE: grafito de máquina, madera de abedul, rojo láser como único acento; Barlow Condensed + Barlow.
+   LAYOUT: panel de control angosto a la izquierda, cama grande a la derecha; se apila bajo 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#e9e7e2,#15171a);--panel:light-dark(#ffffff,#1e2125);--ink:light-dark(#1b1d20,#eceae6);--mut:light-dark(#62666d,#9aa0a8);--line:light-dark(#d4d1ca,#30343a);--bed:light-dark(#2a2d31,#0c0d0f);--wood:#e2c99f;--wood2:#d6b986;--laser:#e5342b;--part:light-dark(#b98a4e,#c99a5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1{font:700 34px/1.05 "Barlow Condensed",sans-serif;margin:0 0 4px;text-wrap:balance}
+h2{font:700 19px/1.2 "Barlow Condensed",sans-serif;margin:18px 0 8px;letter-spacing:.01em}
+.app{display:grid;grid-template-columns:330px minmax(0,1fr);min-height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:20px 18px 28px;overflow-y:auto;max-height:100vh;position:sticky;top:0}
+.sub{color:var(--mut);font-size:14px;margin:0}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:13px;color:var(--mut);font-weight:500}
+input[type=number],select{width:100%;font:16px Barlow,sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);margin-top:3px;min-height:44px}
+button{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mut)}button.go{background:var(--laser);border-color:var(--laser);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,.drop:focus-visible{outline:3px solid var(--laser);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.btns button{flex:1 1 auto}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:16px;text-align:center;color:var(--mut);font-size:14px;cursor:pointer}
+.drop.on{border-color:var(--laser);color:var(--ink)}
+.list{margin:0;padding:0;list-style:none}
+.list li{display:grid;grid-template-columns:38px minmax(0,1fr) 64px 34px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.list svg{width:38px;height:38px;background:var(--bg);border-radius:6px}
+.list input{margin:0;padding:6px;min-height:38px;text-align:right}
+.list .x{min-height:34px;padding:0;color:var(--mut)}
+.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nm small{display:block;color:var(--mut)}
+main{display:flex;flex-direction:column;min-height:100vh}
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line);font-size:14px;color:var(--mut)}
+.bar b{color:var(--ink);font:700 20px "Barlow Condensed",sans-serif;margin-right:4px}
+.bar .sp{flex:1}
+.stage{flex:1;position:relative;background:var(--bed);background-image:radial-gradient(#ffffff14 1px,transparent 1.4px);background-size:14px 14px;min-height:420px;overflow:hidden;touch-action:none}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%}
+.part{cursor:grab}.part path{fill:var(--part);fill-opacity:.9;stroke:#5a3c17;stroke-width:.6;vector-effect:non-scaling-stroke}
+.part.sel path{stroke:var(--laser);stroke-width:2.2}
+.part.bad path{fill:var(--laser);fill-opacity:.75}
+.hint{position:absolute;left:16px;bottom:12px;color:#c9cdd2;font-size:13px;background:#0009;padding:6px 10px;border-radius:6px;pointer-events:none}
+.prog{height:3px;background:var(--laser);width:0;transition:width .15s}
+.msg{font-size:13px;color:var(--mut);margin-top:8px;min-height:1.2em}
+@media(max-width:900px){.app{grid-template-columns:1fr}aside{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}.stage{min-height:62vh}main{min-height:0}}
+@media(prefers-reduced-motion:reduce){.prog{transition:none}}
+</style></head><body>
+<div class="app">
+<aside>
+  <h1>Nesting láser</h1>
+  <p class="sub">Acomoda piezas en la plancha, muévelas a mano y descarga el archivo de corte.</p>
+
+  <h2>Plancha</h2>
+  <div class="row">
+    <label>Ancho (mm)<input id="sw" type="number" value="400" min="10" step="1"></label>
+    <label>Alto (mm)<input id="sh" type="number" value="800" min="10" step="1"></label>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <label>Separación (mm)<input id="gap" type="number" value="3" min="0" step="0.5"></label>
+    <label>Margen borde (mm)<input id="mar" type="number" value="5" min="0" step="1"></label>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <label>Rotaciones<select id="rot"><option value="1">Sin rotar</option><option value="2">0° / 90°</option><option value="4" selected>Cada 90°</option><option value="8">Cada 45°</option><option value="24">Cada 15°</option></select></label>
+    <label>Precisión<select id="res"><option value="4">Rápida (4 mm)</option><option value="2" selected>Normal (2 mm)</option><option value="1">Fina (1 mm)</option></select></label>
+  </div>
+
+  <h2>Piezas</h2>
+  <div class="drop" id="drop" tabindex="0" role="button">Arrastra aquí archivos <b>SVG</b> o <b>DXF</b><br>o haz clic para elegirlos</div>
+  <input id="file" type="file" accept=".svg,.dxf" multiple hidden>
+  <div class="row" style="margin-top:8px">
+    <label>Unidades del SVG<select id="unit"><option value="auto">Automático</option><option value="mm">mm</option><option value="px">px (96 dpi)</option><option value="pt">pt (72 dpi)</option></select></label>
+    <label>Unidades del DXF<select id="dunit"><option value="1">mm</option><option value="10">cm</option><option value="25.4">pulgadas</option></select></label>
+  </div>
+  <div class="msg" id="msg"></div>
+  <ul class="list" id="list"></ul>
+  <div class="btns"><button id="demo">Cargar ejemplo</button><button id="clear">Vaciar</button></div>
+
+  <h2>Acomodar y descargar</h2>
+  <div class="btns"><button class="go" id="nest">Hacer nesting</button></div>
+  <div class="btns"><button id="dsvg">Descargar SVG</button><button id="ddxf">Descargar DXF</button></div>
+  <div class="msg" id="dmsg"></div>
+</aside>
+<main>
+  <div class="bar"><span><b id="uso">0%</b>aprovechamiento</span><span><b id="nps">0</b>piezas</span><span><b id="nsh">1</b>planchas</span><span class="sp"></span><span id="selinfo">Selecciona una pieza para moverla</span><button id="rl" title="Rotar −">⟲</button><button id="rr" title="Rotar +">⟳</button><button id="del">Quitar</button><button id="fit">Encuadrar</button></div>
+  <div class="prog" id="prog"></div>
+  <div class="stage" id="stage"><svg id="sv"></svg><div class="hint">Arrastra piezas · R rota · Supr quita · rueda = zoom · arrastrar el fondo = mover vista</div></div>
+</main>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const S={pieces:[],place:[],sheets:1,sel:-1,view:null};let uid=1;
+
+/* ---------- geometría ---------- */
+const area=p=>{let a=0;for(let i=0,j=p.length-1;i<p.length;j=i++)a+=(p[j][0]+p[i][0])*(p[j][1]-p[i][1]);return a/2};
+const bbox=cs=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const p of cs)for(const[x,y]of p){if(x<a)a=x;if(y<b)b=y;if(x>c)c=x;if(y>d)d=y}return{x:a,y:b,w:c-a,h:d-b}};
+const inside=(pt,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[xi,yi]=p[i],[xj,yj]=p[j];if((yi>pt[1])!=(yj>pt[1])&&pt[0]<(xj-xi)*(pt[1]-yi)/(yj-yi)+xi)c=!c}return c};
+const norm=cs=>{const b=bbox(cs);return cs.map(p=>p.map(([x,y])=>[x-b.x,y-b.y]))};
+const rotate=(cs,deg)=>{const r=deg*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return norm(cs.map(p=>p.map(([x,y])=>[x*c-y*s,x*s+y*c])))};
+const dpath=cs=>cs.map(p=>'M'+p.map(q=>q[0].toFixed(2)+' '+q[1].toFixed(2)).join('L')+'Z').join('');
+/* agrupa contornos: los exteriores forman piezas, los interiores son agujeros */
+function group(contours,name){
+  const cs=contours.filter(p=>p.length>2&&Math.abs(area(p))>.5).sort((a,b)=>Math.abs(area(b))-Math.abs(area(a)));
+  const out=[];
+  for(const c of cs){const host=out.find(o=>inside(c[0],o.cs[0])&&!o.cs.slice(1).some(h=>inside(c[0],h)));if(host)host.cs.push(c);else out.push({cs:[c]})}
+  return out.map((o,i)=>addPiece(o.cs,out.length>1?name+' '+(i+1):name));
+}
+function addPiece(cs,name,qty=1){const p={id:uid++,name,cs:norm(cs),qty,cache:{}};p.bb=bbox(p.cs);p.area=Math.abs(area(p.cs[0]))-p.cs.slice(1).reduce((s,h)=>s+Math.abs(area(h)),0);S.pieces.push(p);return p}
+function shape(p,deg){const k='r'+deg;return p.cache[k]||(p.cache[k]=(()=>{const cs=deg?rotate(p.cs,deg):p.cs;return{cs,bb:bbox(cs),d:dpath(cs)}})())}
+
+/* ---------- importar SVG ---------- */
+function parseSVG(txt,name){
+  const doc=new DOMParser().parseFromString(txt,'image/svg+xml');const src=doc.documentElement;
+  if(src.nodeName!=='svg')throw Error('SVG no válido');
+  const host=document.createElementNS('http://www.w3.org/2000/svg','svg');host.setAttribute('style','position:absolute;left:-9999px;width:10px;height:10px');
+  const g=document.importNode(src,true);host.appendChild(g);document.body.appendChild(host);
+  let k=25.4/96;const u=$('unit').value,wa=src.getAttribute('width')||'',vb=(src.getAttribute('viewBox')||'').split(/[\s,]+/).map(Number);
+  if(u==='mm')k=1;else if(u==='pt')k=25.4/72;else if(u==='auto'){const m=wa.match(/^([\d.]+)\s*(mm|cm|in)$/);if(m&&vb.length===4&&vb[2]){k=+m[1]*({mm:1,cm:10,in:25.4})[m[2]]/vb[2]}else if(m)k=({mm:1,cm:10,in:25.4})[m[2]]}
+  const els=g.querySelectorAll('path,rect,circle,ellipse,polygon,polyline,line');const cs=[];
+  const root=g.getScreenCTM();
+  for(const el of els){
+    if(!el.getTotalLength)continue;const L=el.getTotalLength();if(!L)continue;
+    const m=root.inverse().multiply(el.getScreenCTM());const n=Math.min(1500,Math.max(24,Math.ceil(L*k/1.2)));const step=L/n;
+    let cur=[],prev=null;
+    for(let i=0;i<=n;i++){const q=el.getPointAtLength(i*step).matrixTransform(m);const pt=[q.x*k,q.y*k];
+      if(prev&&Math.hypot(pt[0]-prev[0],pt[1]-prev[1])>step*k*3){if(cur.length>2)cs.push(cur);cur=[]}cur.push(pt);prev=pt}
+    if(cur.length>2)cs.push(cur);
+  }
+  host.remove();if(!cs.length)throw Error('no se encontraron formas');return group(cs,name);
+}
+/* ---------- importar DXF ---------- */
+function parseDXF(txt,name){
+  const k=+$('dunit').value;const L=txt.split(/\r?\n/);const pr=[];for(let i=0;i+1<L.length;i+=2)pr.push([+L[i].trim(),L[i+1].trim()]);
+  const ents=[];let cur=null,inE=false;
+  for(const[c,v]of pr){if(c===0){if(v==='SECTION'||v==='ENDSEC'){inE=false}if(cur)ents.push(cur);cur=null;if(v==='ENTITIES'){}if(['LWPOLYLINE','POLYLINE','VERTEX','SEQEND','LINE','CIRCLE','ARC','ELLIPSE'].includes(v))cur={t:v,g:[]}}else if(cur)cur.g.push([c,v])
+    if(c===2&&v==='ENTITIES')inE=true}
+  if(cur)ents.push(cur);
+  const arc=(cx,cy,r,a0,a1)=>{if(a1<=a0)a1+=360;const n=Math.max(8,Math.ceil((a1-a0)/5));const o=[];for(let i=0;i<=n;i++){const a=(a0+(a1-a0)*i/n)*Math.PI/180;o.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}return o};
+  const bul=(a,b,bu)=>{const th=4*Math.atan(bu),d=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!d)return[];const r=d/2/Math.sin(th/2),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,h=r*Math.cos(th/2),nx=-(b[1]-a[1])/d,ny=(b[0]-a[0])/d,cx=mx+nx*h,cy=my+ny*h;const a0=Math.atan2(a[1]-cy,a[0]-cx);const n=Math.max(4,Math.ceil(Math.abs(th)*12));const o=[];for(let i=1;i<n;i++){const t=a0+th*i/n;o.push([cx+Math.abs(r)*Math.cos(t)*Math.sign(r)*Math.sign(r),cy+Math.abs(r)*Math.sin(t)])}return o};
+  const closed=[],open=[];
+  const get=(e,c)=>{const f=e.g.find(x=>x[0]===c);return f?+f[1]:0};
+  for(let i=0;i<ents.length;i++){const e=ents[i];
+    if(e.t==='LWPOLYLINE'){const pts=[];let b=[];for(const[c,v]of e.g){if(c===10)pts.push([+v,0]),b.push(0);if(c===20)pts[pts.length-1][1]=+v;if(c===42)b[b.length-1]=+v}
+      const o=[];for(let j=0;j<pts.length;j++){o.push(pts[j]);const nx=pts[(j+1)%pts.length];if(b[j]&&(j<pts.length-1||get(e,70)&1))o.push(...bul(pts[j],nx,b[j]))}(get(e,70)&1?closed:open).push(o)}
+    else if(e.t==='POLYLINE'){const o=[];let j=i+1;while(j<ents.length&&ents[j].t==='VERTEX'){o.push([get(ents[j],10),get(ents[j],20)]);j++}(get(e,70)&1?closed:open).push(o);i=j}
+    else if(e.t==='LINE')open.push([[get(e,10),get(e,20)],[get(e,11),get(e,21)]]);
+    else if(e.t==='CIRCLE')closed.push(arc(get(e,10),get(e,20),get(e,40),0,360).slice(0,-1));
+    else if(e.t==='ARC')open.push(arc(get(e,10),get(e,20),get(e,40),get(e,50),get(e,51)));
+  }
+  /* une líneas y arcos sueltos por sus extremos */
+  const tol=.05,eq=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])<tol;
+  while(open.length){let c=open.shift();let grew=true;
+    while(grew&&!eq(c[0],c[c.length-1])){grew=false;for(let j=0;j<open.length;j++){const s=open[j];
+      if(eq(c[c.length-1],s[0])){c=c.concat(s.slice(1))}else if(eq(c[c.length-1],s[s.length-1])){c=c.concat(s.slice(0,-1).reverse())}else if(eq(c[0],s[s.length-1])){c=s.concat(c.slice(1))}else if(eq(c[0],s[0])){c=s.slice().reverse().concat(c.slice(1))}else continue;open.splice(j,1);grew=true;break}}
+    if(c.length>2)closed.push(c)}
+  if(!closed.length)throw Error('no se encontraron contornos cerrados');
+  return group(closed.map(p=>p.map(([x,y])=>[x*k,-y*k])),name);
+}
+
+/* ---------- máscaras raster para el nesting ---------- */
+function mask(p,deg,cell,gap){
+  const sh=shape(p,deg),w=Math.ceil((sh.bb.w+gap)/cell)+1,h=Math.ceil((sh.bb.h+gap)/cell)+1;
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d');
+  c.scale(1/cell,1/cell);c.translate(gap/2,gap/2);const pa=new Path2D(dpath([sh.cs[0]]));c.fill(pa);if(gap>0){c.lineWidth=gap;c.lineJoin='round';c.stroke(pa)}c.lineWidth=cell*1.2;c.stroke(pa);
+  const d=c.getImageData(0,0,w,h).data;const rows=[];
+  for(let y=0;y<h;y++){const r=[];let s=-1;for(let x=0;x<=w;x++){const on=x<w&&d[(y*w+x)*4+3]>20;if(on&&s<0)s=x;if(!on&&s>=0){r.push(s,x);s=-1}}rows.push(r)}
+  return{w,h,rows};
+}
+function Grid(W,H,cell,mar){const gw=Math.ceil(W/cell),gh=Math.ceil(H/cell);const g=new Uint8Array(gw*gh);const m=Math.ceil(mar/cell);
+  for(let y=0;y<gh;y++)for(let x=0;x<gw;x++)if(x<m||y<m||x>=gw-m||y>=gh-m||(x+1)*cell>W||(y+1)*cell>H)g[y*gw+x]=1;return{gw,gh,g}}
+const fits=(G,M,cx,cy)=>{if(cx+M.w>G.gw||cy+M.h>G.gh)return false;for(let y=0;y<M.h;y++){const r=M.rows[y],o=(cy+y)*G.gw+cx;for(let i=0;i<r.length;i+=2)for(let x=r[i];x<r[i+1];x++)if(G.g[o+x])return false}return true};
+const stamp=(G,M,cx,cy,v=1)=>{for(let y=0;y<M.h;y++){if(cy+y<0||cy+y>=G.gh)continue;const r=M.rows[y],o=(cy+y)*G.gw;for(let i=0;i<r.length;i+=2)for(let x=r[i];x<r[i+1];x++){const X=cx+x;if(X>=0&&X<G.gw)G.g[o+X]+=v}}};
+
+async function nest(){
+  const W=+$('sw').value,H=+$('sh').value,gap=+$('gap').value,mar=+$('mar').value,cell=+$('res').value,nr=+$('rot').value;
+  if(!S.pieces.length){say('Agrega piezas primero.');return}
+  const angs=[...Array(nr)].map((_,i)=>i*360/nr).filter(a=>nr!==2||a<180).slice(0,nr===2?2:nr);
+  const todo=[];for(const p of S.pieces)for(let i=0;i<p.qty;i++)todo.push(p);
+  todo.sort((a,b)=>b.area-a.area);
+  const tall=H>=W;const grids=[];const place=[];const btn=$('nest');btn.disabled=true;let skipped=0;
+  for(let t=0;t<todo.length;t++){const p=todo[t];let best=null;
+    const tryS=s=>{const G=grids[s];
+      for(const a of angs){const M=p.cache['m'+a+'_'+cell+'_'+gap]||(p.cache['m'+a+'_'+cell+'_'+gap]=mask(p,a,cell,gap));
+        const A=tall?G.gh:G.gw,B=tall?G.gw:G.gh;
+        outer:for(let i=0;i<A;i++){if(best&&i+(tall?M.h:M.w)>=best.score)break;for(let j=0;j<B;j++){const cx=tall?j:i,cy=tall?i:j;if(fits(G,M,cx,cy)){const sc=i+(tall?M.h:M.w)+j*1e-4;if(!best||sc<best.score)best={s,a,cx,cy,M,score:sc};break outer}}}}};
+    for(let s=0;s<grids.length&&!best;s++)tryS(s);
+    if(!best){grids.push(Grid(W,H,cell,mar));tryS(grids.length-1);if(!best){grids.pop();skipped++}}
+    if(best){stamp(grids[best.s],best.M,best.cx,best.cy);place.push({pid:p.id,s:best.s,a:best.a,x:best.cx*cell+gap/2,y:best.cy*cell+gap/2})}
+    $('prog').style.width=(100*(t+1)/todo.length)+'%';if(t%3===2)await new Promise(r=>setTimeout(r));}
+  S.place=place;S.sheets=Math.max(1,grids.length);S.sel=-1;btn.disabled=false;setTimeout(()=>$('prog').style.width=0,400);
+  checkAll();fitView();render();say(skipped?skipped+' pieza(s) no caben en la plancha: revisa sus medidas.':'Listo: '+place.length+' piezas en '+S.sheets+' plancha(s).');
+}
+
+/* ---------- colisiones tras mover a mano ---------- */
+function checkAll(){const W=+$('sw').value,H=+$('sh').value,gap=+$('gap').value,cell=1;
+  for(const q of S.place)q.bad=false;
+  for(let s=0;s<S.sheets;s++){const G=Grid(W,H,cell,0);const items=S.place.filter(q=>q.s===s).map(q=>{const p=byId(q.pid),M=p.cache['c'+q.a]||(p.cache['c'+q.a]=mask(p,q.a,cell,0));return{q,M,cx:Math.round(q.x),cy:Math.round(q.y)}});
+    for(const it of items){const sh=shape(byId(it.q.pid),it.q.a).bb;if(it.q.x<-.5||it.q.y<-.5||it.q.x+sh.w>W+.5||it.q.y+sh.h>H+.5)it.q.bad=true;stamp(G,it.M,it.cx,it.cy)}
+    for(const it of items){for(let y=0;y<it.M.h&&!it.q.bad;y++){const r=it.M.rows[y];const Y=it.cy+y;if(Y<0||Y>=G.gh)continue;for(let i=0;i<r.length&&!it.q.bad;i+=2)for(let x=r[i]+1;x<r[i+1]-1;x++){const X=it.cx+x;if(X>=0&&X<G.gw&&G.g[Y*G.gw+X]>1){it.q.bad=true;break}}}}}
+}
+const byId=id=>S.pieces.find(p=>p.id===id);
+
+/* ---------- vista ---------- */
+const sv=$('sv'),SG=40;
+const sheetX=s=>s*(+$('sw').value+SG);
+function fitView(){const W=+$('sw').value,H=+$('sh').value,tw=S.sheets*W+(S.sheets-1)*SG;const r=sv.getBoundingClientRect();const pad=30;
+  const k=Math.min((r.width-pad*2)/tw,(r.height-pad*2)/H)||1;S.view={k,ox:(r.width-tw*k)/2,oy:(r.height-H*k)/2}}
+function render(){if(!S.view)fitView();const{k,ox,oy}=S.view,W=+$('sw').value,H=+$('sh').value,mar=+$('mar').value;
+  let h=`<defs><pattern id="gr" width="${W}" height="6" patternUnits="userSpaceOnUse"><rect width="${W}" height="6" fill="var(--wood)"/><path d="M0 3Q${W/3} 1.4 ${W/1.6} 3.4T${W} 2.6" stroke="var(--wood2)" stroke-width=".7" fill="none"/></pattern></defs><g transform="translate(${ox} ${oy}) scale(${k})">`;
+  for(let s=0;s<S.sheets;s++){const X=sheetX(s);const used=S.place.filter(q=>q.s===s).reduce((a,q)=>a+byId(q.pid).area,0);
+    h+=`<rect x="${X+4/k}" y="${6/k}" width="${W}" height="${H}" fill="#000" opacity=".35"/><rect x="${X}" y="0" width="${W}" height="${H}" fill="url(#gr)"/><rect x="${X+mar}" y="${mar}" width="${Math.max(0,W-2*mar)}" height="${Math.max(0,H-2*mar)}" fill="none" stroke="#0004" stroke-dasharray="${4/k} ${4/k}" stroke-width="${1/k}"/>
+    <text x="${X}" y="${-8/k}" font-size="${13/k}" fill="#c9cdd2" font-family="Barlow">Plancha ${s+1} · ${W}×${H} mm · ${(100*used/(W*H)).toFixed(1)}%</text>`}
+  S.place.forEach((q,i)=>{const sh=shape(byId(q.pid),q.a);h+=`<g class="part${i===S.sel?' sel':''}${q.bad?' bad':''}" data-i="${i}" transform="translate(${sheetX(q.s)+q.x} ${q.y})"><path d="${sh.d}" fill-rule="evenodd"/></g>`});
+  sv.innerHTML=h+'</g>';
+  const tot=S.place.reduce((a,q)=>a+byId(q.pid).area,0);$('uso').textContent=(100*tot/(W*H*S.sheets)).toFixed(1)+'%';$('nps').textContent=S.place.length;$('nsh').textContent=S.sheets;
+  const q=S.place[S.sel];$('selinfo').textContent=q?byId(q.pid).name+' · '+Math.round(q.a)+'°'+(q.bad?' · se cruza con otra pieza':''):'Selecciona una pieza para moverla';
+}
+function renderList(){$('list').innerHTML=S.pieces.map(p=>`<li><svg viewBox="${-2} ${-2} ${p.bb.w+4} ${p.bb.h+4}"><path d="${dpath(p.cs)}" fill="var(--part)" fill-rule="evenodd"/></svg><span class="nm">${esc(p.name)}<small>${p.bb.w.toFixed(0)}×${p.bb.h.toFixed(0)} mm</small></span><input type="number" min="0" value="${p.qty}" data-q="${p.id}" aria-label="Cantidad"><button class="x" data-x="${p.id}" aria-label="Quitar pieza">✕</button></li>`).join('')}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const say=t=>$('msg').textContent=t;
+
+/* ---------- interacción ---------- */
+let drag=null;
+const toMM=e=>{const r=sv.getBoundingClientRect(),{k,ox,oy}=S.view;return[(e.clientX-r.left-ox)/k,(e.clientY-r.top-oy)/k]};
+sv.addEventListener('pointerdown',e=>{const g=e.target.closest('.part');sv.setPointerCapture(e.pointerId);
+  if(g){const i=+g.dataset.i,q=S.place[i];S.sel=i;const[mx,my]=toMM(e);drag={i,dx:mx-sheetX(q.s)-q.x,dy:my-q.y}}else{S.sel=-1;drag={pan:1,x:e.clientX,y:e.clientY,ox:S.view.ox,oy:S.view.oy}}render()});
+sv.addEventListener('pointermove',e=>{if(!drag)return;if(drag.pan){S.view.ox=drag.ox+e.clientX-drag.x;S.view.oy=drag.oy+e.clientY-drag.y;render();return}
+  const q=S.place[drag.i],[mx,my]=toMM(e),W=+$('sw').value;let s=Math.max(0,Math.min(S.sheets-1,Math.floor((mx+SG/2)/(W+SG))));q.s=s;q.x=mx-drag.dx-sheetX(s);q.y=my-drag.dy;render()});
+sv.addEventListener('pointerup',()=>{if(drag&&!drag.pan){checkAll();render()}drag=null});
+sv.addEventListener('wheel',e=>{e.preventDefault();const r=sv.getBoundingClientRect(),f=e.deltaY<0?1.12:1/1.12,v=S.view,px=e.clientX-r.left,py=e.clientY-r.top;v.ox=px-(px-v.ox)*f;v.oy=py-(py-v.oy)*f;v.k*=f;render()},{passive:false});
+function rot(d){const q=S.place[S.sel];if(!q)return;const p=byId(q.pid),a=shape(p,q.a).bb;q.a=((q.a+d)%360+360)%360;const b=shape(p,q.a).bb;q.x+=(a.w-b.w)/2;q.y+=(a.h-b.h)/2;checkAll();render()}
+function delSel(){if(S.sel<0)return;S.place.splice(S.sel,1);S.sel=-1;checkAll();render()}
+const step=()=>{const n=+$('rot').value;return 360/Math.max(4,n)};
+$('rl').onclick=()=>rot(-step());$('rr').onclick=()=>rot(step());$('del').onclick=delSel;$('fit').onclick=()=>{fitView();render()};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='r'||e.key==='R')rot(e.shiftKey?-step():step());if(e.key==='Delete'||e.key==='Backspace')delSel();
+  const q=S.place[S.sel];if(q&&e.key.startsWith('Arrow')){e.preventDefault();const d=e.shiftKey?10:1;q.x+=e.key==='ArrowRight'?d:e.key==='ArrowLeft'?-d:0;q.y+=e.key==='ArrowDown'?d:e.key==='ArrowUp'?-d:0;checkAll();render()}});
+addEventListener('resize',()=>{fitView();render()});
+$('list').addEventListener('input',e=>{const id=+e.target.dataset.q;if(id)byId(id).qty=Math.max(0,+e.target.value||0)});
+$('list').addEventListener('click',e=>{const id=+e.target.dataset.x;if(!id)return;S.pieces=S.pieces.filter(p=>p.id!==id);S.place=S.place.filter(q=>q.pid!==id);S.sel=-1;renderList();render()});
+['sw','sh','mar'].forEach(id=>$(id).addEventListener('change',()=>{checkAll();fitView();render()}));
+$('clear').onclick=()=>{S.pieces=[];S.place=[];S.sheets=1;S.sel=-1;renderList();render();say('')};
+$('nest').onclick=nest;
+
+/* archivos */
+const drop=$('drop');
+drop.onclick=()=>$('file').click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('on')};drop.ondragleave=()=>drop.classList.remove('on');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('on');load(e.dataTransfer.files)};
+$('file').onchange=e=>{load(e.target.files);e.target.value=''};
+async function load(files){let n=0,err=[];for(const f of files){const nm=f.name.replace(/\.[^.]+$/,'');try{const t=await f.text();const ps=/\.dxf$/i.test(f.name)?parseDXF(t,nm):parseSVG(t,nm);n+=ps.length}catch(x){err.push(f.name+': '+x.message)}}
+  renderList();say((n?n+' pieza(s) agregadas. ':'')+err.join(' · '));if(n)nest()}
+
+/* ---------- exportar ---------- */
+function exportSVG(){const W=+$('sw').value,H=+$('sh').value,tw=S.sheets*W+(S.sheets-1)*SG;let o=`<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${tw}mm" height="${H}mm" viewBox="0 0 ${tw} ${H}">\n<g id="plancha" fill="none" stroke="#0000ff" stroke-width="0.1">`;
+  for(let s=0;s<S.sheets;s++)o+=`<rect x="${sheetX(s)}" y="0" width="${W}" height="${H}"/>`;o+='</g>\n<g id="corte" fill="none" stroke="#ff0000" stroke-width="0.1">\n';
+  for(const q of S.place){const sh=shape(byId(q.pid),q.a),X=sheetX(q.s)+q.x;o+=`<path d="${dpath(sh.cs.map(p=>p.map(([x,y])=>[x+X,y+q.y])))}"/>\n`}return o+'</g>\n</svg>\n'}
+function exportDXF(){const H=+$('sh').value,W=+$('sw').value;let o='0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLAYER\n70\n2\n0\nLAYER\n2\nCORTE\n70\n0\n62\n1\n6\nCONTINUOUS\n0\nLAYER\n2\nPLANCHA\n70\n0\n62\n5\n6\nCONTINUOUS\n0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n';
+  const f=v=>v.toFixed(3);
+  const pl=(pts,layer)=>{for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];o+=`0\nLINE\n8\n${layer}\n10\n${f(a[0])}\n20\n${f(H-a[1])}\n30\n0\n11\n${f(b[0])}\n21\n${f(H-b[1])}\n31\n0\n`}};
+  for(let s=0;s<S.sheets;s++){const X=sheetX(s);pl([[X,0],[X+W,0],[X+W,H],[X,H]],'PLANCHA')}
+  for(const q of S.place){const sh=shape(byId(q.pid),q.a),X=sheetX(q.s)+q.x;for(const p of sh.cs)pl(p.map(([x,y])=>[x+X,y+q.y]),'CORTE')}
+  return (o+'0\nENDSEC\n0\nEOF\n').replace(/\n/g,'\r\n')}
+let dl=null;window.claude?.use?.('downloads').then(d=>{dl=d}).catch(()=>{});
+async function save(name,data){if(!S.place.length){$('dmsg').textContent='Primero haz el nesting.';return}
+  if(dl){try{await dl.save({filename:name,data});$('dmsg').textContent=name+' listo.';return}catch(e){$('dmsg').textContent='Descarga cancelada.';return}}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=name;a.click();$('dmsg').textContent=name+' generado.'}catch(e){$('dmsg').textContent='Este visor no permite descargas.'}}
+$('dsvg').onclick=()=>save('nesting.svg',exportSVG());$('ddxf').onclick=()=>save('nesting.dxf',exportDXF());
+
+/* ---------- ejemplo: piezas de una lámpara ---------- */
+function demo(){const circ=(cx,cy,r,n=72)=>[...Array(n)].map((_,i)=>[cx+r*Math.cos(i/n*Math.PI*2),cy+r*Math.sin(i/n*Math.PI*2)]);
+  addPiece([circ(0,0,90),circ(0,0,55)],'Anillo base',2);
+  addPiece([circ(0,0,60),circ(0,0,12)],'Tapa superior',1);
+  const rib=[];for(let i=0;i<=30;i++){const t=i/30;rib.push([22+38*Math.sin(t*Math.PI)+8*t,t*300])}rib.push([0,300],[0,0]);
+  addPiece([rib.map(([x,y])=>[x,y]),[[6,40],[14,40],[14,52],[6,52]],[[6,248],[14,248],[14,260],[6,260]]],'Costilla',8);
+  addPiece([[[0,0],[120,0],[120,30],[90,30],[90,18],[30,18],[30,30],[0,30]]],'Travesaño',4);
+  renderList();}
+$('demo').onclick=()=>{demo();nest()};
+demo();requestAnimationFrame(()=>{fitView();nest()});
+}
+</script>
+</body></html>
