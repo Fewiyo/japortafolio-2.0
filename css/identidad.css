@@ -117,3 +117,17 @@ h1,h2,h3{font-weight:800; color:var(--fg)}
 .case-facts{border-top:var(--borde) solid var(--tinta)}
 .case-facts div span{font-family:var(--mono); font-weight:700; color:var(--fg)}
 .back{font-weight:600; color:var(--fg)}
+
+/* Retrato grande a la derecha, marco sticker */
+@media (min-width:900px){
+  .hero .wrap{display:grid; grid-template-columns:minmax(0,1fr) 380px; column-gap:56px; align-items:center}
+  .hero .wrap > *{grid-column:1}
+  .hero .wrap > .hero__foto{
+    grid-column:2; grid-row:1 / span 4; align-self:center; justify-self:end;
+    width:380px; height:440px; margin:0;
+    border-radius:32px; border:var(--borde) solid var(--tinta);
+    box-shadow:10px 10px 0 var(--tinta); object-fit:cover; object-position:center 20%;
+    transform:rotate(2deg); background:var(--ambar);
+  }
+  .hero h1{font-size:clamp(30px,3.7vw,48px)}
+}
