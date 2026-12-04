@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mirada Activa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700..800&family=Figtree:wght@400..700&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
 <style>
   :root{
     /* Fondo nocturno tranquilo, una luz cálida protagonista, sin parpadeos */
-    --bg:#0f1a2e; --bg2:#16264a; --fg:#eef3ff; --muted:#9fb0d4;
-    --light:#ffd166; --target:#7ee0c3; --panel:rgba(10,18,34,.85);
-    --font:"Nunito",system-ui,sans-serif;
+    --bg:#1E2A3A; --bg2:#2C3B52; --fg:#FFF4DD; --muted:#B9C2D3;
+    --light:#FFB627; --target:#7BD8B0; --panel:#FFF4DD;
+    --font:Figtree,system-ui,sans-serif; --display:"Bricolage Grotesque",Figtree,system-ui,sans-serif; --tinta:#1E2A3A; --papel:#FFF4DD;
   }
   [hidden]{display:none!important}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:var(--font);overflow:hidden}
@@ -30,6 +31,27 @@
     background:var(--bg);z-index:10;text-align:center;padding:20px}
   #start button{font-size:22px;padding:16px 28px;background:var(--light);color:#222;font-weight:700}
   #start p{max-width:520px;color:var(--muted);line-height:1.5}
+
+  /* ===== Identidad Proyecto Ja "A": sticker ===== */
+  h1{font-family:var(--display);font-weight:800;letter-spacing:-.03em}
+  #panel{background:var(--papel);color:var(--tinta);border:3px solid var(--tinta);border-radius:20px;box-shadow:5px 5px 0 #000}
+  #panel h1{font-size:19px}
+  #panel label,#panel #status,#panel div[style]{color:#55627A!important}
+  #panel button{background:#fff;color:var(--tinta);border:3px solid var(--tinta);border-radius:999px;font-weight:700;box-shadow:3px 3px 0 var(--tinta);transition:transform .12s,box-shadow .12s}
+  #panel button:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--tinta)}
+  #panel button.on{background:var(--light);color:var(--tinta)}
+  #panel input[type=range]{accent-color:#FF6B4A}
+  #start{background:var(--papel);color:var(--tinta)}
+  #start h1{color:var(--tinta);font-size:clamp(34px,6vw,56px)!important}
+  #start p{color:#55627A}
+  #start button{background:var(--light);color:var(--tinta);border:3px solid var(--tinta);border-radius:999px;box-shadow:6px 6px 0 var(--tinta);font-family:var(--display);font-weight:800;transition:transform .12s,box-shadow .12s}
+  #start button:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--tinta)}
+  #start button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--tinta)}
+  .marca{display:inline-flex;align-items:center;gap:6px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--tinta);background:var(--light);border:2px solid var(--tinta);border-radius:999px;padding:4px 12px;text-decoration:none}
+  .marca i{font-style:normal;color:#FF6B4A;display:inline-block;animation:tilde 2.4s ease-in-out infinite}
+  @keyframes tilde{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) translateY(-1px)}}
+  @media (prefers-reduced-motion:reduce){.marca i{animation:none}}
+  #count{font-family:var(--display);font-weight:800;color:var(--fg)}
 </style>
 </head>
 <body>
@@ -38,6 +60,7 @@
 <div id="count"></div>
 
 <div id="start">
+  <a class="marca" href="https://japortafolio.com/apps/mirada-activa/">Proyecto Ja <i>~</i></a>
   <h1 style="margin:0;font-size:40px">Mirada Activa ✨</h1>
   <p>El niño mueve la cabeza frente a la cámara y la pantalla responde.
      La cámara se procesa solo en este computador; no se envía nada a internet.</p>
@@ -130,7 +153,7 @@ const star = Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5, r=i%
 const heart = Array.from({length:10},(_,i)=>{const t=Math.PI+i*2*Math.PI/10; const x=16*Math.sin(t)**3, y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t); return [.5+x/38,.45-y/38];});
 const DRAWINGS = [
   { name:'¡Una casa!', color:'#ff9f7a', pts:[[.2,.9],[.2,.45],[.5,.12],[.8,.45],[.8,.9]] },
-  { name:'¡Una estrella!', color:'#ffd166', pts:star },
+  { name:'¡Una estrella!', color:'#FFB627', pts:star },
   { name:'¡Un corazón!', color:'#ff7aa2', pts:heart },
   { name:'¡Un pez!', color:'#7ec8ff', pts:[[.12,.5],[.3,.3],[.55,.28],[.75,.5],[.92,.3],[.92,.7],[.75,.5],[.55,.72],[.3,.7]] },
   { name:'¡Un barco!', color:'#b69cff', pts:[[.15,.62],[.85,.62],[.7,.85],[.3,.85],[.15,.62],[.5,.62],[.5,.12],[.78,.55]] },
@@ -210,7 +233,7 @@ function draw(){
   if(S.level===3 && target){
     const tx=target.x*W, ty=target.y*H, r=S.tsize/2, t=performance.now()/600;
     glow(tx,ty,r*1.6,'rgba(126,224,195,.35)');
-    ctx.fillStyle='#7ee0c3'; ctx.beginPath(); ctx.arc(tx,ty,r*(1+Math.sin(t)*.05),0,6.28); ctx.fill();
+    ctx.fillStyle='#7BD8B0'; ctx.beginPath(); ctx.arc(tx,ty,r*(1+Math.sin(t)*.05),0,6.28); ctx.fill();
     if(dwell>0){ ctx.strokeStyle='#fff'; ctx.lineWidth=10; ctx.beginPath(); ctx.arc(tx,ty,r+14,-1.57,-1.57+6.28*Math.min(1,dwell)); ctx.stroke(); }
   }
   if(S.level===4){
@@ -226,19 +249,19 @@ function draw(){
       if(done) return;
       const next = i===step, r = next ? S.tsize*0.22+14 : 16;
       if(next){ glow(x,y,r*2.2,'rgba(126,224,195,.4)'); }
-      ctx.fillStyle = i<step ? d.color : next ? '#7ee0c3' : '#3a4f7a';
+      ctx.fillStyle = i<step ? d.color : next ? '#7BD8B0' : '#3a4f7a';
       ctx.beginPath(); ctx.arc(x,y,r*(next?1+Math.sin(performance.now()/300)*.06:1),0,6.28); ctx.fill();
       if(next && dwell>0){ ctx.strokeStyle='#fff'; ctx.lineWidth=7; ctx.beginPath(); ctx.arc(x,y,r+10,-1.57,-1.57+6.28*Math.min(1,dwell/0.5)); ctx.stroke(); }
-      ctx.fillStyle = next ? '#0f1a2e' : '#eef3ff'; ctx.font = `800 ${next? r*1.1 : 16}px Nunito,system-ui`;
+      ctx.fillStyle = next ? '#1E2A3A' : '#FFF4DD'; ctx.font = `800 ${next? r*1.1 : 16}px Nunito,system-ui`;
       ctx.fillText(i+1, x, y+1);
     });
-    if(done){ ctx.fillStyle='#eef3ff'; ctx.font='800 56px Nunito,system-ui'; ctx.fillText(d.name, W/2, Math.max(50, area().oy-10)); }
+    if(done){ ctx.fillStyle='#FFF4DD'; ctx.font='800 56px Nunito,system-ui'; ctx.fillText(d.name, W/2, Math.max(50, area().oy-10)); }
   }
   for(const p of parts){ ctx.globalAlpha=Math.max(0,p.life); glow(p.x,p.y,p.r*2,`hsla(${p.hue},90%,65%,.9)`); }
   ctx.globalAlpha=1;
   const size = 40 + Math.min(40, energy*20) + celebrate*30;
   glow(px,py,size*2,'rgba(255,209,102,.45)');
-  ctx.fillStyle='#ffd166'; ctx.beginPath(); ctx.arc(px,py,size*.5,0,6.28); ctx.fill();
+  ctx.fillStyle='#FFB627'; ctx.beginPath(); ctx.arc(px,py,size*.5,0,6.28); ctx.fill();
 }
 let last = performance.now();
 function loop(t){ const dt=Math.min(.05,(t-last)/1000); last=t; update(dt); draw(); requestAnimationFrame(loop); }
