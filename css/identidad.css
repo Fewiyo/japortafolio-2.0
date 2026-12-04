@@ -131,3 +131,13 @@ h1,h2,h3{font-weight:800; color:var(--fg)}
   }
   .hero h1{font-size:clamp(30px,3.7vw,48px)}
 }
+
+/* Franja de cierre del catalogo: lo propio vive en proyectoja.cl */
+.franja-propios{display:grid;grid-template-columns:1fr auto;gap:6px 24px;align-items:center;margin-top:28px;padding:24px 28px;
+  background:var(--ambar);color:var(--tinta);border:var(--borde) solid var(--tinta);border-radius:22px;box-shadow:var(--sombra);
+  transition:transform .2s, box-shadow .2s}
+.franja-propios:hover{transform:translate(-3px,-3px);box-shadow:8px 8px 0 var(--tinta)}
+.franja-propios__t{font:800 clamp(22px,3vw,30px)/1.1 var(--titulos);letter-spacing:-.03em}
+.franja-propios__d{grid-column:1;max-width:60ch;font-weight:500}
+.franja-propios__b{grid-column:2;grid-row:1 / span 2;font:700 14px var(--mono);background:var(--tinta);color:var(--papel);border-radius:999px;padding:12px 20px;white-space:nowrap}
+@media (max-width:640px){.franja-propios{grid-template-columns:1fr}.franja-propios__b{grid-column:1;grid-row:auto;justify-self:start}}

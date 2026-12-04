@@ -113,7 +113,7 @@ const SITE = {
      aparece atenuada y no lleva a ninguna parte. */
   blog: {
     texto: "Blog",
-    url: ""
+    url: "https://proyectoja.cl/"
   },
 
   /* ---------- Analítica ----------

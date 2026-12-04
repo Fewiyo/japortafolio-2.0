@@ -62,6 +62,9 @@ UI = {
     "enviar": ("Enviar mensaje", "Send message"),
     "curriculum": ("Currículum", "Résumé"),
     "escribeme": ("Escríbeme a", "Write to me at"),
+    "propios_t": ("Mis proyectos propios", "My own projects"),
+    "propios_d": ("Aplicaciones, plataformas y experimentos que construyo por mi cuenta, sin cliente. Los desarrollo y comparto en Proyecto Ja.",
+                  "Apps, platforms and experiments I build on my own, with no client. I develop and share them at Proyecto Ja."),
     "ver_otras": ("Ver las otras", "Show the other"), "todo": ("Todo", "All"),
     "volver": ("Volver al catálogo", "Back to the catalog"),
     "cliente": ("Cliente", "Client"), "anio": ("Año", "Year"),
@@ -267,8 +270,8 @@ def nav(activa, pre, sitio):
         (tr("servicios"), "#servicios" if activa == "home" else inicio + "#servicios", "servicios", False),
         (tr("historia"), pre + PREF + "historia.html", "historia", False),
         (tr("cv"), "#cv", "cv", False),
-        ((sitio["blog"]["texto"], pre + PREF + "blog/", "blog", False) if abiertos_visibles(sitio)
-         else (sitio["blog"]["texto"], sitio["blog"]["url"], "blog", True)),
+        ((sitio["blog"]["texto"], pre + PREF + "blog/", "blog", False) if abiertos_visibles(sitio) and not sitio["blog"]["url"]
+         else (sitio["blog"]["texto"], sitio["blog"]["url"], "blog", sitio["blog"]["url"].startswith("http") and "proyectoja" not in sitio["blog"]["url"])),
     ]
     partes = sitio["nombre"].split(" ")
     pila, apellidos = partes[0], " ".join(partes[1:])
@@ -400,6 +403,14 @@ def _inv(f):
     return [-ord(c) for c in f]
 
 
+def franja_propios(sitio):
+    """Cierre del catalogo: lo propio vive en proyectoja.cl."""
+    return ('<a class="franja-propios rise" href="https://proyectoja.cl/">'
+            '<span class="franja-propios__t">%s</span><span class="franja-propios__d">%s</span>'
+            '<span class="franja-propios__b">proyectoja.cl <span aria-hidden="true">&rarr;</span></span></a>'
+            % (tr("propios_t"), tr("propios_d")))
+
+
 def catalogo(sitio, pre=""):
     items = []
     # nombre del estudio -> id de la organizacion ("Ideo Maker" -> "ideo-maker")
@@ -427,7 +438,9 @@ def catalogo(sitio, pre=""):
             "meta": [c.get("cargo"), c.get("anio")], "anio": c.get("anio"),
         })
     for a in sitio.get("apps", []):
-        if a.get("oculto"):
+        # Los proyectos propios (sin cliente) viven en proyectoja.cl; aca
+        # solo queda el trabajo para otros. Sus fichas siguen existiendo.
+        if a.get("oculto") or a.get("org", "propios") == "propios":
             continue
         items.append({
             "href": pre + "apps/%s/" % a["id"], "img": a.get("portada"), "titulo": a["titulo"],
@@ -568,7 +581,7 @@ def documento(sitio, pre, titulo, descripcion, ruta, imagen, cuerpo, hashes, jso
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b0b0b">
+<meta name="theme-color" content="#FFF4DD">
 <title>%(titulo)s</title>
 <meta name="description" content="%(desc)s">
 <link rel="canonical" href="%(canonica)s">
@@ -590,7 +603,8 @@ def documento(sitio, pre, titulo, descripcion, ruta, imagen, cuerpo, hashes, jso
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@300..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="%(pre)scss/style.css?v=%(hcss)s">
-%(jsonld)s<script>document.documentElement.classList.add("js");var t="dark";try{t=localStorage.getItem("tema")||"dark";}catch(e){}document.documentElement.dataset.theme=t;if(t=="light")document.querySelector('meta[name="theme-color"]').content="#ffffff";</script>
+<link rel="stylesheet" href="%(pre)scss/identidad.css?v=%(hid)s">
+%(jsonld)s<script>document.documentElement.classList.add("js");var t="light";try{t=localStorage.getItem("tema")||"light";}catch(e){}document.documentElement.dataset.theme=t;if(t=="light")document.querySelector('meta[name="theme-color"]').content="#ffffff";</script>
 </head>
 <body>
 <div id="app">%(cuerpo)s</div>
@@ -603,7 +617,7 @@ def documento(sitio, pre, titulo, descripcion, ruta, imagen, cuerpo, hashes, jso
         "locale": "es_CL" if LANG == "es" else "en_US",
         "ogimg": esc(og_img), "pre": pre, "cuerpo": cuerpo, "jsonld": bloque_jsonld,
         "tipo_og": tipo_og, "nombre": esc("Vicente Cáceres Farías"),
-        "hcss": hashes["css"], "hjs": hashes["js"],
+        "hcss": hashes["css"], "hid": hashes["id"], "hjs": hashes["js"],
         "analitica": bloque_analitica(sitio),
     }
 
@@ -665,6 +679,7 @@ def pagina_inicio(sitio, hashes):
         + encabezado_seccion(sitio["secciones"]["catalogo"])
         + barra_filtros(items, sitio)
         + '<div class="projects" id="projects">%s</div>' % tarjetas
+        + franja_propios(sitio)
         + "</div></section>"
         + '<section class="section" id="servicios"><div class="wrap">'
         + encabezado_seccion(sitio["secciones"]["servicios"])
@@ -1328,7 +1343,7 @@ def main():
     global LANG, SUB, PREF
     import json
     sitio = cargar(os.path.join(RAIZ, "js", "data.js"))
-    hashes = {"css": hash_de("css/style.css"), "js": hash_de("js/main.js")}
+    hashes = {"css": hash_de("css/style.css"), "id": hash_de("css/identidad.css"), "js": hash_de("js/main.js")}
     escritos, rutas = [], []
 
     LANG, SUB, PREF = "es", "", ""
