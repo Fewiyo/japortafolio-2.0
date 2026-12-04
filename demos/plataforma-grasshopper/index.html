@@ -6,7 +6,7 @@
 <title>Plataforma desde Grasshopper — Vicente Cáceres Farías</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400..700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* Layout: visor 3D a la izquierda, panel de parámetros a la derecha (apilado en móvil). */
 :root{
@@ -102,6 +102,36 @@ textarea{width:100%;min-height:74px;font:400 12px var(--f-mono);color:var(--ink)
 .err{color:var(--warn);font-size:12px;margin:0}
 details summary{cursor:pointer;font-weight:600;font-size:13px}
 details[open] summary{margin-bottom:8px}
+
+/* ===== Identidad Proyecto Ja "A": sticker ===== */
+:root,:root[data-theme="light"],:root[data-theme="dark"]{
+  --f-display:"Bricolage Grotesque",Figtree,system-ui,sans-serif;--f-body:Figtree,system-ui,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,monospace;
+  --bg:#FFF4DD;--panel:#FFFFFF;--ink:#1E2A3A;--muted:#55627A;--line:#1E2A3A;--accent:#FFB627;--accent-ink:#1E2A3A;--chip:#FFE9B8;--warn:#C2331A;
+  --stage1:#FFF4DD;--stage2:#FFE9B8;--wall:#FFE9B8;--grid:#1E2A3A44;color-scheme:light}
+h1{font:800 26px/1.05 var(--f-display);letter-spacing:-.03em}
+h3{font:700 11px/1 "JetBrains Mono",monospace;letter-spacing:.06em;color:var(--ink)}
+.panel{border-left:3px solid var(--ink);background:#fff}
+.marca{display:inline-flex;align-items:center;gap:6px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:var(--accent);border:2px solid var(--ink);border-radius:999px;padding:3px 11px;margin-bottom:12px;text-decoration:none}
+.marca i{font-style:normal;color:#FF6B4A;display:inline-block;animation:tilde 2.4s ease-in-out infinite}
+@keyframes tilde{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) translateY(-1px)}}
+button{font:700 13px var(--f-body);color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:999px;box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+button:hover{border-color:var(--ink);transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+button[aria-pressed="true"]{background:#7BD8B0;color:var(--ink);border-color:var(--ink)}
+button.primary{background:var(--accent);color:var(--ink);border-color:var(--ink)}
+.sw{border:3px solid var(--ink);box-shadow:none}
+.sw[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink)}
+.drop{border:3px dashed var(--ink);border-radius:16px;background:var(--chip);color:var(--ink)}
+.drop.over{background:#7BD8B0;border-color:var(--ink)}
+.p{border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink)}
+.p select,.piece select,textarea,.ex button{border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink)}
+.banner{border-left:5px solid #FF6B4A}
+.hud{background:var(--bg);border:2px solid var(--ink);border-radius:12px;padding:6px 12px;color:var(--ink)}
+.hud:empty{display:none}
+.hud span b{color:var(--muted)}
+.hint{color:var(--muted);font-weight:600}
+.toast{background:var(--ink);color:#FFF4DD;border-radius:999px;font-weight:600}
+@media (max-width:820px){.panel{border-left:0;border-top:3px solid var(--ink)}}
 </style>
 </head>
 <body>
@@ -119,6 +149,7 @@ details[open] summary{margin-bottom:8px}
   </section>
   <aside class="panel">
     <div>
+      <a class="marca" href="https://japortafolio.com/apps/plataforma-grasshopper/">Proyecto Ja <i>~</i></a>
       <h1>Tu definición, como plataforma</h1>
       <p class="sub">Sube un archivo de Grasshopper y sus sliders y toggles aparecen como controles.</p>
     </div>
@@ -237,7 +268,7 @@ const world=new THREE.Group();scene.add(world);
 const mesh=new THREE.Mesh(new THREE.BufferGeometry(),holdMat);world.add(mesh);
 const baseMat=new THREE.MeshStandardMaterial({color:0xeeece6,roughness:.7,metalness:0});
 const mesh2=new THREE.Mesh(new THREE.BufferGeometry(),baseMat);mesh2.visible=false;world.add(mesh2);
-const wallMat=new THREE.MeshStandardMaterial({color:0xc9d1d9,roughness:.95});
+const wallMat=new THREE.MeshStandardMaterial({color:0xFFE9B8,roughness:.95});
 const wall=new THREE.Mesh(new THREE.BoxGeometry(320,320,6),wallMat);wall.position.z=-3;world.add(wall);
 const ropeMat=new THREE.MeshStandardMaterial({color:0xd8c9a0,roughness:.9});
 let rope=null,grid=null;
