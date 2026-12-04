@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nesting corte láser</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400..700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: taller, preciso, sin adornos.
    IDEA: la cama de la cortadora láser vista desde arriba, con la plancha de terciado encima.
@@ -46,9 +46,40 @@ main{display:flex;flex-direction:column;min-height:100vh}
 .msg{font-size:13px;color:var(--mut);margin-top:8px;min-height:1.2em}
 @media(max-width:900px){.app{grid-template-columns:1fr}aside{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}.stage{min-height:62vh}main{min-height:0}}
 @media(prefers-reduced-motion:reduce){.prog{transition:none}}
+
+/* ===== Identidad Proyecto Ja "A": sticker ===== */
+:root{--papel:#FFF4DD;--papel-calido:#FFE9B8;--tinta:#1E2A3A;--ambar:#FFB627;--coral:#FF6B4A;--menta:#7BD8B0;--lila:#B9A7F2;--azul:#8EC9F5;
+--bg:light-dark(#FFF4DD,#141C28);--panel:light-dark(#FFFFFF,#1E2A3A);--ink:light-dark(#1E2A3A,#FFF4DD);--mut:light-dark(#55627A,#B9C2D3);
+--line:light-dark(#1E2A3A,#FFF4DD);--bed:#1E2A3A;--wood:#FFE9B8;--wood2:#FFB627;--laser:#FF6B4A;--part:light-dark(#FFB627,#FFC85A)}
+body{font:15px/1.5 Figtree,system-ui,sans-serif}
+h1{font:800 34px/1.05 "Bricolage Grotesque",Figtree,sans-serif;letter-spacing:-.03em}
+h2{font:800 17px/1.2 "Bricolage Grotesque",Figtree,sans-serif;letter-spacing:-.01em}
+aside{border-right:3px solid var(--tinta)}
+.marca{display:inline-flex;align-items:center;gap:6px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--tinta);background:var(--ambar);border:2px solid var(--tinta);border-radius:999px;padding:3px 11px;margin-bottom:12px;text-decoration:none}
+.marca i{font-style:normal;color:var(--coral);display:inline-block;animation:tilde 2.4s ease-in-out infinite}
+@keyframes tilde{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) translateY(-1px)}}
+input[type=number],select{border:2px solid var(--tinta);border-radius:12px;background:#fff;color:#1E2A3A;font-family:Figtree,sans-serif}
+button{font:700 15px Figtree,sans-serif;border:3px solid var(--tinta);border-radius:999px;background:#fff;color:var(--tinta);box-shadow:3px 3px 0 var(--tinta);transition:transform .12s,box-shadow .12s}
+button:hover{border-color:var(--tinta);transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--tinta)}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--tinta)}
+button.go{background:var(--ambar);border-color:var(--tinta);color:var(--tinta)}
+.drop{border:3px dashed var(--tinta);border-radius:16px;background:var(--papel-calido);color:var(--tinta)}
+.drop.on{background:var(--menta);border-color:var(--tinta)}
+.list li{border-bottom:2px solid color-mix(in srgb,var(--tinta) 20%,transparent)}
+.list svg{border:2px solid var(--tinta);border-radius:8px;background:#fff}
+.bar{border-bottom:3px solid var(--tinta);background:var(--papel-calido);color:var(--tinta)}
+.bar b{font:800 20px "Bricolage Grotesque",sans-serif;color:var(--tinta)}
+.stage{border-bottom:0;background-image:radial-gradient(#FFF4DD22 1.4px,transparent 1.8px)}
+.part path{stroke:#1E2A3A;stroke-width:1.4}
+.part.sel path{stroke:#FF6B4A;stroke-width:2.6}
+.hint{background:var(--papel);color:var(--tinta);border:2px solid var(--tinta);font-weight:600}
+.prog{background:var(--coral);height:5px}
+.msg{font-weight:600}
+@media(max-width:900px){aside{border-right:0;border-bottom:3px solid var(--tinta)}}
 </style></head><body>
 <div class="app">
 <aside>
+  <a class="marca" href="https://japortafolio.com/apps/nesting-laser/">Proyecto Ja <i>~</i></a>
   <h1>Nesting láser</h1>
   <p class="sub">Acomoda piezas en la plancha, muévelas a mano y descarga el archivo de corte.</p>
 
