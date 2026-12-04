@@ -1,0 +1,119 @@
+/* =========================================================
+   Identidad Proyecto Ja "A" (sticker con tildes)
+   Capa que se carga DESPUES de style.css y solo redefine
+   tokens y el aspecto de los componentes. Para volver atras:
+   quitar la linea <link> a identidad.css.
+   ========================================================= */
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..700&family=JetBrains+Mono:wght@500;700&display=swap");
+
+:root,
+:root[data-theme="light"]{
+  --papel:#FFF4DD; --papel-calido:#FFE9B8; --blanco:#FFFFFF;
+  --tinta:#1E2A3A; --tinta-suave:#55627A;
+  --ambar:#FFB627; --coral:#FF6B4A; --menta:#7BD8B0; --lila:#B9A7F2; --azul:#8EC9F5; --rosa:#F59CC8;
+  --borde:3px; --sombra:5px 5px 0 var(--tinta);
+  --bg:var(--papel); --fg:var(--tinta);
+  --muted:var(--tinta-suave); --faint:var(--tinta-suave);
+  --line:var(--tinta); --card:var(--blanco);
+  --invert-bg:var(--tinta); --invert-fg:var(--papel);
+  --titulos:"Bricolage Grotesque","Figtree",system-ui,sans-serif;
+  --texto:"Figtree",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+:root[data-theme="dark"]{
+  --bg:#141C28; --fg:var(--papel); --muted:#B9C2D3; --faint:#B9C2D3;
+  --line:var(--papel); --card:#1E2A3A;
+  --invert-bg:var(--ambar); --invert-fg:var(--tinta);
+  --sombra:5px 5px 0 #000;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]):not([data-theme="dark"]){ --bg:var(--papel); } }
+
+body{font-family:var(--texto); font-size:15px; background:var(--bg)}
+h1,h2,h3,.card__title,.org__nombre,.nav__name{font-family:var(--titulos); letter-spacing:-.02em}
+h1,h2,h3{font-weight:800; color:var(--fg)}
+.section-head h2{font-weight:800; letter-spacing:-.03em}
+.section-head .intro{font-family:var(--texto)}
+.hero h1 em{color:var(--coral); font-style:normal; background:linear-gradient(transparent 62%, color-mix(in srgb,var(--ambar) 55%, transparent) 0)}
+.eyebrow{font-family:var(--mono); font-weight:700; color:var(--fg); letter-spacing:.08em;
+  display:inline-block; background:var(--ambar); color:var(--tinta);
+  border:2px solid var(--tinta); border-radius:999px; padding:3px 12px; margin-bottom:24px}
+
+/* Nav */
+.nav{background:var(--bg); backdrop-filter:none; border-bottom:var(--borde) solid var(--tinta)}
+:root[data-theme="dark"] .nav{border-bottom-color:var(--papel)}
+.nav__name{font-weight:800}
+.nav__links a{font-weight:600}
+
+/* Hero */
+.hero__foto{border:var(--borde) solid var(--tinta); box-shadow:var(--sombra); border-radius:50%}
+.hero__note{color:var(--muted)}
+
+/* Botones: sticker */
+.btn{background:var(--ambar); color:var(--tinta); border:var(--borde) solid var(--tinta); box-shadow:4px 4px 0 var(--tinta);
+  font-weight:700; height:46px; border-radius:999px; opacity:1}
+.btn:hover{opacity:1; transform:translate(-2px,-2px); box-shadow:6px 6px 0 var(--tinta)}
+.btn:active{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--tinta)}
+.btn--wa{background:var(--menta)}
+.btn--linea{background:var(--blanco); color:var(--tinta)}
+
+/* "Actualmente" */
+.ahora{background:var(--papel-calido); border-block:var(--borde) solid var(--tinta); padding-block:8px}
+:root[data-theme="dark"] .ahora{background:#1E2A3A; border-color:var(--papel)}
+.ahora__lista dt{font-family:var(--mono); font-weight:700; font-size:12px; color:var(--fg)}
+
+/* Filtros: chips */
+.filtro{border:2px solid var(--tinta); color:var(--tinta); background:var(--blanco); font-weight:600; border-radius:999px}
+:root[data-theme="dark"] .filtro{border-color:var(--papel); color:var(--papel); background:transparent}
+.filtro:hover{background:var(--papel-calido); color:var(--tinta); border-color:var(--tinta)}
+.filtro.is-on{background:var(--ambar); color:var(--tinta); border-color:var(--tinta); box-shadow:3px 3px 0 var(--tinta)}
+.filtro--org.is-on{background:var(--menta)}
+
+/* Tarjetas: sticker */
+.card{background:var(--card); border:var(--borde) solid var(--tinta); border-radius:22px;
+  box-shadow:var(--sombra); transition:transform .2s, box-shadow .2s}
+:root[data-theme="dark"] .card{border-color:var(--papel); box-shadow:5px 5px 0 #000}
+.card:hover{transform:translate(-3px,-3px); box-shadow:8px 8px 0 var(--tinta)}
+.card__media{border-bottom:var(--borde) solid var(--tinta); background:var(--papel-calido)}
+:root[data-theme="dark"] .card__media{border-bottom-color:var(--papel)}
+.card__title{font-weight:800; font-size:17px}
+.card__estudio{font-family:var(--mono); font-size:11px; color:var(--muted); display:block; margin-bottom:2px}
+.tag{border:2px solid var(--tinta); color:var(--tinta); background:var(--papel); font-weight:600; font-size:11.5px}
+.card:nth-child(6n+1) .tag{background:var(--menta)}
+.card:nth-child(6n+2) .tag{background:var(--lila)}
+.card:nth-child(6n+3) .tag{background:var(--azul)}
+.card:nth-child(6n+4) .tag{background:var(--rosa)}
+.card:nth-child(6n+5) .tag{background:var(--ambar)}
+.card:nth-child(6n) .tag{background:var(--mantequilla,#FFE08A)}
+:root[data-theme="dark"] .tag{border-color:#000}
+
+/* Bloques de organizacion */
+.org{background:var(--blanco); border:var(--borde) solid var(--tinta); border-radius:22px; box-shadow:var(--sombra); padding:28px; color:var(--tinta)}
+.org__texto,.org__cargo{color:var(--tinta)}
+
+/* Formularios / dialogo */
+.form-dialogo{border:var(--borde) solid var(--tinta); border-radius:22px; box-shadow:8px 8px 0 var(--tinta); background:var(--papel); color:var(--tinta)}
+.form input,.form textarea{border:2px solid var(--tinta); border-radius:12px; background:var(--blanco); color:var(--tinta)}
+
+/* Pie: tinta */
+.footer{background:var(--tinta); color:var(--papel); border-top:var(--borde) solid var(--tinta)}
+.footer h2,.footer a{color:var(--papel)}
+.footer .btn{color:var(--tinta)}
+
+/* Tilde que se mueve (firma de la marca) */
+@keyframes ja-tilde{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-1px)}}
+.hero h1 em{display:inline}
+.nav__name::after{content:"~"; color:var(--coral); font-weight:800; margin-left:2px; display:inline-block; animation:ja-tilde 2.4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){ .nav__name::after{animation:none} }
+
+/* Ajustes tras primera revision */
+.hero h1{font-family:var(--titulos); font-weight:800; letter-spacing:-.035em}
+.eyebrow{align-self:flex-start; height:auto; width:fit-content; line-height:1.4}
+.ahora__in .eyebrow{margin-bottom:0}
+.hero{padding-bottom:48px}
+.hero__acciones{margin-bottom:8px}
+.ahora{margin-top:16px}
+.case-head h1{font-family:var(--titulos); font-weight:800; letter-spacing:-.035em}
+.case-head .lead{font-family:var(--texto)}
+.case-facts{border-top:var(--borde) solid var(--tinta)}
+.case-facts div span{font-family:var(--mono); font-weight:700; color:var(--fg)}
+.back{font-weight:600; color:var(--fg)}
