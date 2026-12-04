@@ -33,7 +33,7 @@ h1,h2,h3,.card__title,.org__nombre,.nav__name{font-family:var(--titulos); letter
 h1,h2,h3{font-weight:800; color:var(--fg)}
 .section-head h2{font-weight:800; letter-spacing:-.03em}
 .section-head .intro{font-family:var(--texto)}
-.hero h1 em{color:var(--coral); font-style:normal; background:linear-gradient(transparent 62%, color-mix(in srgb,var(--ambar) 55%, transparent) 0)}
+.hero h1 em{color:var(--coral); font-style:normal;}
 .eyebrow{font-family:var(--mono); font-weight:700; color:var(--fg); letter-spacing:.08em;
   display:inline-block; background:var(--ambar); color:var(--tinta);
   border:2px solid var(--tinta); border-radius:999px; padding:3px 12px; margin-bottom:24px}
