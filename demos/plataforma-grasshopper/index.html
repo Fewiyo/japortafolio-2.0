@@ -109,7 +109,7 @@ details summary{cursor:pointer;font-weight:600;font-size:13px}
 details[open] summary{margin-bottom:8px}
 
 /* ===== Identidad Proyecto Ja "A": sticker ===== */
-:root,:root[data-theme="light"],:root[data-theme="dark"]{
+:root,:root:not([data-theme="light"]),:root[data-theme="light"],:root[data-theme="dark"]{
   --f-display:"Bricolage Grotesque",Figtree,system-ui,sans-serif;--f-body:Figtree,system-ui,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,monospace;
   --bg:#FFF4DD;--panel:#FFFFFF;--ink:#1E2A3A;--muted:#55627A;--line:#1E2A3A;--accent:#FFB627;--accent-ink:#1E2A3A;--chip:#FFE9B8;--warn:#C2331A;
   --stage1:#FFFFFF;--stage2:#FFFFFF;--wall:#FFFFFF;--grid:#C3CAD6;color-scheme:light}
@@ -151,8 +151,8 @@ button.primary{background:var(--accent);color:var(--ink);border-color:var(--ink)
   .app{display:block;height:100dvh;overflow:hidden}
   .stage{position:fixed;left:0;right:0;top:0;height:calc(100dvh - var(--sh));min-height:0;max-height:none;border-bottom:0;transition:height .22s ease}
   .app.drag .stage,.app.drag .panel{transition:none}
-  .panel{position:fixed;left:0;right:0;bottom:0;z-index:10;height:var(--sh);overflow-y:auto;overscroll-behavior:contain;padding:0 14px max(24px,env(safe-area-inset-bottom));border:0;border-top:3px solid var(--ink);border-radius:22px 22px 0 0;box-shadow:0 -6px 0 rgba(30,42,58,.08);gap:12px;transition:height .22s ease}
-  .sheethead{display:block;position:sticky;top:0;z-index:3;background:#fff;margin:0 -14px;padding:6px 14px 10px;border-radius:20px 20px 0 0;touch-action:none}
+  .panel{position:fixed;left:0;right:0;bottom:0;z-index:10;height:var(--sh);overflow-y:auto;overscroll-behavior:contain;padding:0 38px max(24px,env(safe-area-inset-bottom)) 14px;border:0;border-top:3px solid var(--ink);border-radius:22px 22px 0 0;box-shadow:0 -6px 0 rgba(30,42,58,.08);gap:12px;transition:height .22s ease}
+  .sheethead{display:block;position:sticky;top:0;z-index:3;background:#fff;margin:0 -38px 0 -14px;padding:6px 38px 10px 14px;border-radius:20px 20px 0 0;touch-action:none}
   .grab{display:block;width:100%;height:20px;padding:0;border:0;background:transparent;box-shadow:none;border-radius:0;cursor:grab;touch-action:none}
   .grab:hover,.grab:active{transform:none;box-shadow:none}
   .grab i{display:block;width:44px;height:5px;border-radius:3px;background:var(--ink);margin:6px auto 0;opacity:.85}
