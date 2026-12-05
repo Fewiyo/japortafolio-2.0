@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plataforma desde Grasshopper — Vicente Cáceres Farías</title>
+<meta name="description" content="Sube un archivo de Grasshopper (.gh o .ghx) y sus sliders y toggles se vuelven controles interactivos, con visor 3D y descarga de STL, DXF y SVG.">
+<meta name="theme-color" content="#FFB627">
+<meta property="og:type" content="website"><meta property="og:title" content="Plataforma desde Grasshopper">
+<meta property="og:description" content="Tu definición de Grasshopper como plataforma interactiva: edita la lámpara y descarga los archivos.">
+<meta property="og:image" content="https://japortafolio.com/demos/plataforma-grasshopper/og.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400..700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -69,7 +74,7 @@ button.small{padding:7px 10px;font-size:12px}
 .toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:8px 12px;border-radius:8px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.on{opacity:1}
 .note{font-size:12px;color:var(--muted);margin:0}
-@media (max-width:820px){
+@media (max-width:820px) and (min-height:521px){
   html,body{height:auto}
   .app{display:block;height:auto}
   .stage{height:min(78vw,460px);min-height:320px}
@@ -131,7 +136,7 @@ button.primary{background:var(--accent);color:var(--ink);border-color:var(--ink)
 .hud span b{color:var(--muted)}
 .hint{color:var(--muted);font-weight:600}
 .toast{background:var(--ink);color:#FFF4DD;border-radius:999px;font-weight:600}
-@media (max-width:820px){.panel{border-left:0;border-top:3px solid var(--ink)}}
+@media (max-width:820px) and (min-height:521px){.panel{border-left:0;border-top:3px solid var(--ink)}}
 
 /* ===== Ejemplos con miniatura + móvil: visor fijo arriba ===== */
 .ex button.exb{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px}
@@ -140,7 +145,7 @@ button.primary{background:var(--accent);color:var(--ink);border-color:var(--ink)
 .ex button.exb b{display:block;margin:0 0 2px;font:700 14px/1.2 var(--f-body);color:var(--ink)}
 .ex button.exb small{display:block;font-weight:400;line-height:1.35}
 .sheethead{display:none}
-@media (max-width:820px){
+@media (max-width:820px) and (min-height:521px){
   :root{--sh:46dvh}
   html,body{height:100%;overflow:hidden;overscroll-behavior:none}
   .app{display:block;height:100dvh;overflow:hidden}
@@ -168,6 +173,34 @@ button.primary{background:var(--accent);color:var(--ink);border-color:var(--ink)
   .actions{grid-template-columns:1fr}
   .actions .primary{grid-column:auto}
 }
+
+/* ===== Mejoras: sliders táctiles, horizontal, pantallas grandes ===== */
+.p input[type=range],.ctl input[type=range]{-webkit-appearance:none;appearance:none;height:30px;background:transparent;margin:0;cursor:pointer;touch-action:pan-y;--v:50%}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border:2px solid var(--ink);border-radius:8px;background:linear-gradient(90deg,var(--accent) var(--v),#fff var(--v))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;box-sizing:border-box;width:26px;height:26px;margin-top:-8px;border-radius:50%;background:#FF6B4A;border:3px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+input[type=range]::-moz-range-track{height:8px;border:2px solid var(--ink);border-radius:8px;background:#fff}
+input[type=range]::-moz-range-progress{height:8px;border-radius:8px 0 0 8px;background:var(--accent)}
+input[type=range]::-moz-range-thumb{box-sizing:border-box;width:26px;height:26px;border-radius:50%;background:#FF6B4A;border:3px solid var(--ink)}
+@media (pointer:coarse){input[type=range]::-webkit-slider-thumb{width:32px;height:32px;margin-top:-11px}input[type=range]::-moz-range-thumb{width:32px;height:32px}.p input[type=range]{height:40px}button{min-height:40px}}
+.qb{display:none}
+@media (max-width:820px) and (min-height:521px){
+  .tabs2{grid-template-columns:1fr 1fr 44px 44px}
+  .qb{display:block;padding:0;font-size:18px;line-height:1}
+  .qb:disabled{opacity:.35;box-shadow:none}
+}
+@media (max-height:520px) and (max-width:1100px){
+  .app{grid-template-columns:minmax(0,1fr) 300px}
+  .panel{padding:10px 12px 16px;gap:10px}
+  h1{font-size:20px}.sub,.hint{display:none}
+  .panel .t-p{order:1}.panel .t-e{order:2}.panel>.t-e:first-of-type{display:none}
+  .hud{bottom:8px;font-size:10px}
+  .stagebtns{top:8px;right:8px}
+}
+@media (min-width:1500px){
+  .app{grid-template-columns:minmax(0,1fr) 520px}
+  #params{display:grid!important;grid-template-columns:1fr 1fr;align-items:start}
+}
+@media (prefers-reduced-motion:reduce){.marca i{animation:none}.stage,.panel,button{transition:none!important}}
 </style>
 </head>
 <body>
@@ -184,7 +217,7 @@ button.primary{background:var(--accent);color:var(--ink);border-color:var(--ink)
     <div class="toast" id="toast" role="status"></div>
   </section>
   <aside class="panel" id="panel" data-tab="p">
-    <div class="sheethead" id="sheethead"><button class="grab" id="grab" aria-label="Subir o bajar el panel"><i></i></button><div class="tabs2"><button id="tabP" aria-pressed="true">Parámetros</button><button id="tabE" aria-pressed="false">Ejemplos y archivo</button></div></div>
+    <div class="sheethead" id="sheethead"><button class="grab" id="grab" aria-label="Subir o bajar el panel"><i></i></button><div class="tabs2"><button id="tabP" aria-pressed="true">Parámetros</button><button id="tabE" aria-pressed="false">Ejemplos y archivo</button><button id="qU" class="qb" aria-label="Deshacer" disabled>↶</button><button id="qR" class="qb" aria-label="Rehacer" disabled>↷</button></div></div>
     <div class="t-e">
       <a class="marca" href="https://japortafolio.com/apps/plataforma-grasshopper/">Proyecto Ja <i>~</i></a>
       <h1>Tu definición, como plataforma</h1>
@@ -193,7 +226,7 @@ button.primary{background:var(--accent);color:var(--ink);border-color:var(--ink)
     <label class="drop t-e" id="drop" for="file">
       <strong>Suelta aquí tu .gh o .ghx, o haz clic para elegirlo</strong>
       <span>Lee los sliders y toggles. Ponles nombre en Grasshopper para que aparezcan con él.</span>
-      <input id="file" type="file" accept=".ghx,.xml,.gz,.gh" hidden>
+      <input id="file" type="file" accept=".ghx,.xml,.gz,.gh" aria-label="Subir archivo .gh o .ghx de Grasshopper" hidden>
     </label>
     <div class="ex t-e"><b>Proyectos de ejemplo</b><div id="exlist"></div></div>
     <p class="err" id="err" role="alert"></p>
@@ -227,7 +260,8 @@ button.primary{background:var(--accent);color:var(--ink);border-color:var(--ink)
     </div>
   </aside>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="three.min.js"></script>
+<script>window.THREE||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>')</script>
 <script>
 (function(){
 "use strict";
@@ -293,7 +327,9 @@ function finalize(m){
 
 /* ---------- Escena ---------- */
 const cv=$("cv"),stage=$("stage");
-const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:false});
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:false});}
+catch(_){stage.insertAdjacentHTML("beforeend",'<p style="position:absolute;inset:0;margin:auto;height:max-content;max-width:320px;text-align:center;font-weight:600;padding:16px">Tu navegador no pudo iniciar el visor 3D (WebGL). Prueba con otro navegador o activa la aceleración por hardware.</p>');return;}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(35,1,1,3000);
@@ -1170,7 +1206,7 @@ drop.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f)loadFile(f
 /* ---------- Celular: panel como hoja inferior (visor y parámetros en la misma pantalla) ---------- */
 (function(){
   const app=document.querySelector(".app"),panel=$("panel"),root=document.documentElement,grab=$("grab"),head=$("sheethead");
-  const mq=matchMedia("(max-width:820px)");
+  const mq=matchMedia("(max-width:820px) and (min-height:521px)");
   const HEAD=()=>head.offsetHeight||64;
   const det=()=>[HEAD()+3,Math.round(innerHeight*.46),Math.round(innerHeight*.78)];
   function setH(px){root.style.setProperty("--sh",px+"px");}
@@ -1188,8 +1224,42 @@ drop.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f)loadFile(f
   head.addEventListener("pointerup",end);head.addEventListener("pointercancel",end);
   mq.addEventListener("change",()=>{root.style.removeProperty("--sh");});
 })();
+
+/* ---------- Mejoras: relleno de sliders, URL con estado, atajos, doble toque ---------- */
+(function(){
+  const pct=p=>{const r=(+p.max-+p.min)||1;return Math.max(0,Math.min(100,(p.value-p.min)/r*100))+"%";};
+  const paint=()=>params.forEach(p=>{if(p.kind==="num"&&p.input)p.input.style.setProperty("--v",pct(p));});
+  let tm=0;
+  function saveHash(){clearTimeout(tm);tm=setTimeout(()=>{try{const o={};params.forEach(p=>{o[p.name]=p.value;});
+    history.replaceState(null,"","#v="+encodeURIComponent(JSON.stringify({a:srcName,v:o,p:piece})));}catch(_){}} ,350);}
+  const rb0=rebuild;rebuild=function(){rb0.apply(this,arguments);paint();saveHash();};
+  window.__applyHash=function(){
+    try{const m=location.hash.match(/^#v=(.+)$/);if(!m)return;const o=JSON.parse(decodeURIComponent(m[1]));
+      if(o.a!==srcName)return;let n=0;
+      params.forEach(p=>{if(o.v&&p.name in o.v){const v=o.v[p.name];p.value=v;n++;
+        if(p.input){if(p.kind==="num")p.input.value=v;else p.input.checked=!!v;}p.out.textContent=fmtv(p);}});
+      if(n)rebuild();}catch(_){}};
+  /* doble toque / doble clic: centrar vista */
+  $("cv").addEventListener("dblclick",fitView);
+  let lt=0;$("cv").addEventListener("pointerup",e=>{if(e.pointerType!=="touch")return;const t=Date.now();if(t-lt<300)fitView();lt=t;});
+  /* atajos */
+  document.addEventListener("keydown",e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;
+    if(t&&(t.tagName==="TEXTAREA"||t.tagName==="SELECT"||(t.tagName==="INPUT"&&t.type!=="range"&&t.type!=="checkbox")))return;
+    const k=e.key.toLowerCase();
+    if(k==="f")fitView();else if(k==="g")$("btnSpin").click();else if(k==="m")$("btnWire").click();
+    else if(k==="?")toast("F centrar · G girar solo · M malla · Ctrl+Z / Ctrl+Y deshacer y rehacer · doble clic en el visor: centrar");
+  });
+  /* deshacer/rehacer rápido (móvil) */
+  const sync=()=>{$("qU").disabled=$("btnUndo").disabled;$("qR").disabled=$("btnRedo").disabled;};
+  new MutationObserver(sync).observe($("btnUndo"),{attributes:true});new MutationObserver(sync).observe($("btnRedo"),{attributes:true});
+  $("qU").onclick=()=>$("btnUndo").click();$("qR").onclick=()=>$("btnRedo").click();sync();
+  /* altura y pestaña de la hoja recordadas */
+  try{const h=+localStorage.getItem("pgh-sh");if(h>60&&matchMedia("(max-width:820px) and (min-height:521px)").matches)document.documentElement.style.setProperty("--sh",Math.min(h,innerHeight*.85)+"px");
+    new MutationObserver(()=>{const v=parseFloat(document.documentElement.style.getPropertyValue("--sh"));if(v>60)localStorage.setItem("pgh-sh",v);}).observe(document.documentElement,{attributes:true,attributeFilter:["style"]});}catch(_){}
+})();
 BANNER0=$("banner").textContent;applyTheme();resize();loop();
-(async()=>{try{const r=await fetch("lampara_imprimible.gh");if(!r.ok)throw 0;await loadFile(new File([new Uint8Array(await r.arrayBuffer())],"lampara_imprimible.gh"));if(!params.length)throw 0;}catch(_){loadDemo();}})();
+(async()=>{try{const r=await fetch("lampara_imprimible.gh");if(!r.ok)throw 0;await loadFile(new File([new Uint8Array(await r.arrayBuffer())],"lampara_imprimible.gh"));if(!params.length)throw 0;window.__applyHash();}catch(_){loadDemo();}})();
 })();
 </script>
 </body>
