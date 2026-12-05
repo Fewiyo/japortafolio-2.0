@@ -52,6 +52,27 @@
   @keyframes tilde{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) translateY(-1px)}}
   @media (prefers-reduced-motion:reduce){.marca i{animation:none}}
   #count{font-family:var(--display);font-weight:800;color:var(--fg)}
+
+  /* ===== Panel minimizable + celular ===== */
+  .phead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  #panel #pmin{padding:6px 12px;font-size:12px;border-width:2px;box-shadow:2px 2px 0 var(--tinta);white-space:nowrap}
+  #pfab{display:none;position:fixed;top:12px;left:12px;z-index:5;padding:10px 16px;font:800 14px var(--display);color:var(--tinta);background:var(--light);border:3px solid var(--tinta);border-radius:999px;box-shadow:4px 4px 0 var(--tinta);cursor:pointer}
+  #pfab:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--tinta)}
+  body.pmin #panel{display:none}
+  body.pmin #pfab{display:block}
+  canvas#stage{touch-action:none}
+  @media (max-width:700px){
+    #panel{top:8px;left:8px;right:8px;width:auto;padding:10px 12px;gap:8px;font-size:13px;max-height:calc(100dvh - 16px);overflow-y:auto}
+    #panel h1{font-size:16px}
+    #levels{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+    #panel .row button{padding:7px 8px;font-size:13px}
+    #panel label{flex-direction:row;align-items:center;justify-content:space-between;gap:10px;font-size:12px}
+    #panel label input{flex:0 0 46%;width:46%}
+    #pfab{top:8px;left:8px}
+    #video{width:96px;right:8px;bottom:8px}
+    #count{top:8px;right:10px;font-size:18px}
+    #start button{font-size:20px;padding:14px 24px}
+  }
 </style>
 </head>
 <body>
@@ -68,8 +89,9 @@
   <p id="startMsg"></p>
 </div>
 
+<button id="pfab" type="button" aria-label="Abrir el panel del adulto">⚙ Panel</button>
 <div id="panel">
-  <h1>Panel del adulto</h1>
+  <div class="phead"><h1>Panel del adulto</h1><button id="pmin" type="button" aria-label="Minimizar el panel" title="Minimizar (tecla H)">Minimizar ▴</button></div>
   <div>Nivel</div>
   <div class="row" id="levels">
     <button data-l="1" class="on">1 · Mover</button>
@@ -85,7 +107,7 @@
     <button id="fs">Pantalla completa</button>
   </div>
   <div id="status">Iniciando…</div>
-  <div style="color:var(--muted);font-size:12px">Tecla <b>H</b> oculta/muestra este panel. Sin cámara, se usa el mouse.</div>
+  <div style="color:var(--muted);font-size:12px">Tecla <b>H</b> minimiza/abre este panel. Sin cámara, se usa el mouse.</div>
 </div>
 
 <script type="module">
@@ -270,6 +292,7 @@ function loop(t){ const dt=Math.min(.05,(t-last)/1000); last=t; update(dt); draw
 $('#go').onclick = async () => {
   ac = new (window.AudioContext||window.webkitAudioContext)(); tone(notes[4]);
   $('#start').hidden = true; requestAnimationFrame(loop); startCamera();
+  if(matchMedia('(max-width:700px)').matches) setMin(true);
 };
 $('#levels').onclick = e => { const b=e.target.closest('button'); if(!b) return;
   S.level=+b.dataset.l; document.querySelectorAll('#levels button').forEach(x=>x.classList.toggle('on',x===b));
@@ -279,7 +302,10 @@ $('#tsize').oninput = e => S.tsize=+e.target.value;
 $('#snd').onclick = e => { S.sound=!S.sound; e.target.classList.toggle('on',S.sound); };
 $('#cam').onclick = e => { video.hidden=!video.hidden; e.target.classList.toggle('on',!video.hidden); };
 $('#fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(()=>{});
-addEventListener('keydown', e => { if(e.key==='h'||e.key==='H') $('#panel').classList.toggle('hide'); if(e.key==='c'||e.key==='C') center=null; });
+const setMin = v => { document.body.classList.toggle('pmin', v); };
+$('#pmin').onclick = () => setMin(true); $('#pfab').onclick = () => setMin(false);
+if(!document.documentElement.requestFullscreen) $('#fs').hidden = true;
+addEventListener('keydown', e => { if(e.key==='h'||e.key==='H') setMin(!document.body.classList.contains('pmin')); if(e.key==='c'||e.key==='C') center=null; });
 </script>
 </body>
 </html>
