@@ -1240,6 +1240,53 @@ def redireccion(destino_rel, titulo):
 """ % (titulo, BASE + "/", destino_rel, "index.html", "index.html")
 
 
+# Proyectos propios que ya viven en proyectoja.cl: aqui solo queda un
+# aviso que redirige (conservando ?query y #hash, que los demos usan para
+# guardar la configuracion). Regla: cada proyecto vive en un solo sitio.
+PROYECTOJA = "https://proyectoja.cl/"
+MOVIDOS = {
+    "carta-astral": "carta-astral/",
+    "mirada-activa": "mirada-activa/",
+    "plataforma-grasshopper": "plataforma-grasshopper/",
+    "nesting-laser": "nesting-laser/",
+    "sku": "sku/",
+    "ansiosos": "ansiosos/",
+    "app-escalada": "app-escalada/",
+    "granada-tareas-del-hogar": "granada/",
+    "maker-lab": "maker-lab/",
+    "mercado-publico": "mercado-publico/",
+    "estudiar-futuro": "estudiar-futuro/",
+    "reporte-web-diseno": "reporte-diseno/",
+    "proyecto-iot-01": "proyecto-iot-01/",
+}
+# Fichas viejas que no estan en data.js pero siguen publicadas.
+MOVIDOS_EXTRA = {"gasto-publico-chile": "https://gasto.proyectoja.cl/"}
+# Demos a mano (demos/<id>/): tambien redirigen.
+DEMOS_MOVIDOS = ["mirada-activa", "plataforma-grasshopper", "nesting-laser"]
+
+
+def redireccion_proyectoja(destino, titulo):
+    """Pagina minima que lleva a proyectoja.cl sin perder ?query ni #hash."""
+    return """<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>%(t)s · Proyecto Ja</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="%(d)s">
+<noscript><meta http-equiv="refresh" content="0; url=%(d)s"></noscript>
+<script>location.replace("%(d)s" + location.search + location.hash);</script>
+</head>
+<body>
+<p style="font:16px system-ui;margin:3rem">
+  %(t)s se mudó a Proyecto Ja. <a href="%(d)s">Ir a proyectoja.cl</a>.
+</p>
+</body>
+</html>
+""" % {"t": titulo, "d": destino}
+
+
 def sitemap(rutas):
     filas = "".join(
         "  <url><loc>%s</loc><lastmod>%s</lastmod></url>\n" % (BASE.rstrip("/") + "/" + r, HOY)
@@ -1317,10 +1364,16 @@ def construir_idioma(sitio, hashes, escritos, rutas):
         else:
             sig = apps[(i + 1) % len(apps)]
         RUTA = "apps/%s/" % a["id"]
+        if a["id"] in MOVIDOS:
+            escritos.append(escribir(PREF + RUTA + "index.html",
+                                     redireccion_proyectoja(PROYECTOJA + MOVIDOS[a["id"]], a["titulo"])))
+            continue
         escritos.append(escribir(PREF + RUTA + "index.html", pagina_app(a, sig, i, sitio, hashes)))
         # las escondidas existen pero no entran al sitemap
         if not a.get("oculto"):
             ruta(RUTA)
+    for mid, dest in MOVIDOS_EXTRA.items():
+        escritos.append(escribir(PREF + "apps/%s/index.html" % mid, redireccion_proyectoja(dest, mid)))
 
     # blog: proyectos maker abiertos. Escondidos o no, las paginas existen;
     # solo las visibles entran al sitemap.
@@ -1361,6 +1414,11 @@ def main():
     escritos.append(escribir("proyecto.html", redireccion("proyectos/", "Proyecto")))
     escritos.append(escribir("curso.html", redireccion("cursos/", "Curso")))
     escritos.append(escribir("proyecto-ia.html", redireccion("apps/", "Proyecto")))
+
+    for d in DEMOS_MOVIDOS:
+        titulo = next(a["titulo"] for a in sitio["apps"] if a["id"] == d)
+        escritos.append(escribir("demos/%s/index.html" % d,
+                                 redireccion_proyectoja(PROYECTOJA + MOVIDOS[d], titulo)))
 
     escritos.append(escribir("sitemap.xml", sitemap(rutas)))
     escritos.append(escribir("robots.txt", robots()))
